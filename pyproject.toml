@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,15 @@ name = "typeast-example-article"
 version = "0.1.0"
 description = "Typeset journal articles and short papers with Typeast, Markdown and CSV"
 readme = "README.md"
+authors = [{name = "Typeast Contributors"}]
+license = "MIT"
+license-files = [
+  "LICENSE",
+  "NOTICE.md",
+  "fonts/GUST-FONT-LICENSE.txt",
+  "fonts/NewCM-License.txt",
+  "fonts/Hack-LICENSE.md",
+]
 requires-python = ">=3.10"
 dependencies = [
   "typeast==0.2.0a2",

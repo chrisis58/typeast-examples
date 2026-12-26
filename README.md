@@ -110,8 +110,14 @@ uv run --locked typeast inspect layouts article-page
 uv run --locked typeast inspect styles article.math
 ```
 
-## Scope and attribution
+## Layout and verification
 
 The theme targets single-section English articles on A4. Omit `provide.publication` for the plain layout. The journal sidebar needs at least 129 pt of left margin. Asset and font folders are configured in [pyproject.toml](pyproject.toml). The embedded font names MEP Sans and MEP Small identify the bundled typefaces. Use your own authorized marks for new publications. Different paper sizes or multi-section numbering require layout changes.
 
-The example adapts the JOSS paper by Sundararajan et al. under CC BY 4.0. See [sources, changes and licences](NOTICE.md). The archived [author manuscript](reference/paper.md) and [journal PDF](reference/joss.07110.pdf) serve as references only. The [acceptance script](tools/verify.py) holds the example-specific expectations separately from the extensions. The engine is free to paginate each article from its content.
+The archived [author manuscript](reference/paper.md) and [journal PDF](reference/joss.07110.pdf) serve as references only. The [acceptance script](tools/verify.py) holds the example-specific expectations separately from the extensions. The engine is free to paginate each article from its content.
+
+## License
+
+Copyright © 2026 Typeast Contributors. The [MIT License](LICENSE) covers the original code, documentation and [grid paths example](manuscript/brief/index.md) in this repository.
+
+The [JOSS paper by Sundararajan et al.](https://doi.org/10.21105/joss.07110), its figures and the adapted article remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [APA citation style](manuscript/apa.csl) retains its CC BY-SA 3.0 notice. The fonts, journal masthead and icons retain their respective licences and rights, including when embedded in previews. See [NOTICE.md](NOTICE.md) for sources, changes, attribution and font licences.

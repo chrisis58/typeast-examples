@@ -126,8 +126,14 @@ uv run --locked typeast inspect layouts article-page
 uv run --locked typeast inspect styles article.math
 ```
 
-## 版式与来源
+## 版式与核验
 
 本例面向单篇 A4 英文文章。默认使用普通页边距。加载 [issue.yml](manuscript/paper/issue.yml) 后，左栏容纳期刊信息。刊头、图标与字体目录由 [pyproject.toml](pyproject.toml) 指定。字体内部名称沿用先前制作的 MEP Sans 与 MEP Small。新稿使用自己的题录及获准使用的标志。多栏、跨节编号和不同纸张需要额外的版式设计。
 
-主稿源自 Sundararajan 等发表于 JOSS 的公开文章，保留署名和 CC BY 4.0 许可。[改动与许可](NOTICE.md) 记录了 Markdown 重组、引用修正、数据抽取和字体来源。[归档源稿](reference/paper.md) 与 [原刊 PDF](reference/joss.07110.pdf) 只用于核对。插件既不读取这些对照稿，也不依赖固定页数。[验收脚本](tools/verify.py) 单独维护两篇样稿的预期值。
+[归档源稿](reference/paper.md) 与 [原刊 PDF](reference/joss.07110.pdf) 只用于核对。插件既不读取这些对照稿，也不依赖固定页数。[验收脚本](tools/verify.py) 单独维护两篇样稿的预期值。
+
+## 许可
+
+版权所有 © 2026 Typeast Contributors。本仓库的原创代码、文档和[网格路径示例](manuscript/brief/index.md)采用 [MIT 许可证](LICENSE)。
+
+Sundararajan 等人的 [JOSS 论文](https://doi.org/10.21105/joss.07110)、论文插图及复排稿继续采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。[APA 引用样式](manuscript/apa.csl)保留 CC BY-SA 3.0 声明。字体、刊头和图标保留各自的许可与权利声明，预览文件中使用的这些资源也遵循原有条款。来源、改动、署名及字体许可详见 [NOTICE.md](NOTICE.md)。

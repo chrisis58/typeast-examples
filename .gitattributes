@@ -1,14 +1,1 @@
 * text=auto eol=lf
-
-# Keep the archived inputs and upstream assets byte-for-byte identical.
-reference/** -text
-reference/paper.md whitespace=-blank-at-eol
-fonts/** -text
-fonts/Hack-LICENSE.md whitespace=cr-at-eol
-fonts/NewCM-License.txt whitespace=-blank-at-eof
-manuscript/apa.csl -text
-
-*.ttf binary
-*.png binary
-*.docx binary
-*.pdf binary

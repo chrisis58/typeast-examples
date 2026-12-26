@@ -1,0 +1,29 @@
+# Shared by both examples. Publication metadata and output names belong to each entry.
+lang: en-US
+build:
+  read-only: false
+  pre-parse: [author-index]
+  post-parse: [cross-references]
+  pre-render: [local-images]
+  post-render: [print-styles, embed-fonts]
+  pre-publish: [check-links]
+  post-publish: [build-notes]
+docx:
+  page-size: A4
+  compress-images: false
+  typography:
+    compatibility-mode: 15
+provide:
+  page:
+    left-pt: 72
+    right-pt: 72
+    top-pt: 72
+    bottom-pt: 72
+profiles:
+  draft:
+    build:
+      post-render: [print-styles]
+      post-publish: []
+  pdf:
+    build:
+      post-publish: [export-pdf, build-notes]

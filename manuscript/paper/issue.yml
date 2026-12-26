@@ -1,0 +1,33 @@
+provide:
+  publication:
+    doi: 10.21105/joss.07110
+    journal: Journal of Open Source Software
+    issue: 10(108), 7110
+    year: 2025
+    submitted: 04 June 2024
+    published: 28 April 2025
+    editor: Kevin M. Moerman
+    editor-link: https://kevinmoerman.org
+    editor-orcid: 0000-0003-3768-4269
+    reviewers:
+    - name: '@0todd0000'
+      url: https://github.com/0todd0000
+    - name: '@aasadi1'
+      url: https://github.com/aasadi1
+    - name: '@dgupta7'
+      url: https://github.com/dgupta7
+    license: https://creativecommons.org/licenses/by/4.0/
+    logo: joss.png
+    links:
+      Review: https://github.com/openjournals/joss-reviews/issues/7110
+      Repository: https://github.com/Aravind-Sundararajan/MocoExtendProblem
+      Archive: https://doi.org/10.5281/zenodo.15223237
+    links-title: Software
+    license-name: CC BY 4.0
+    license-text: Authors retain copyright and distribute this paper under the Creative
+      Commons Attribution 4.0 International License.
+  page:
+    left-pt: 166.85
+    right-pt: 42.55
+    top-pt: 99.2
+    bottom-pt: 77.5

@@ -1,0 +1,99 @@
+"""Acceptance checks for the two fixtures. No sample expectations live in the plugin."""
+import csv
+from hashlib import sha256
+import json
+from math import comb
+from pathlib import Path
+import re
+from zipfile import ZipFile
+
+from docx import Document
+from docx.oxml.ns import qn
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "manuscript"
+
+
+def check(condition, note):
+    if not condition:
+        raise ValueError(note)
+
+
+def release(folder, stem):
+    path = ROOT / "output" / folder / (stem + ".docx")
+    report = json.loads(path.with_suffix(".build.json").read_text(encoding="utf-8"))
+    manifest = path.with_suffix(".pipeline.md").read_text(encoding="utf-8")
+    digest = sha256(path.read_bytes()).hexdigest()
+    check(digest == report["output_sha256"] and digest in manifest, "Stale published file or manifest")
+    check(str(ROOT) not in manifest and ROOT.as_posix() not in manifest, "Local path in manifest")
+    check("`data-table`" in manifest and "`article`" in manifest, "Missing renderer trace")
+    check({next(iter(e)) for e in report["parsers"]} == {"csv-table", "markdown"}, "Missing parser")
+    check(report["hooks"]["post-publish"][-1]["build-notes"]["report"]["verified"], "Missing digest check")
+    if report["build_profile"] == "pdf":
+        check(report["hooks"]["post-publish"][0]["export-pdf"]["status"] == "completed", "Export failed")
+        check(path.with_suffix(".pdf").read_bytes().startswith(b"%PDF"), "No PDF")
+    doc = Document(path)
+    xml = doc._element
+    anchors = xml.xpath("//w:hyperlink/@w:anchor")
+    marks = set(xml.xpath("//w:bookmarkStart/@w:name"))
+    check(not set(anchors)-marks, f"Broken references in {folder}")
+    for link in xml.xpath("//w:hyperlink[@w:anchor]"):
+        if link.get(qn("w:anchor")).startswith(("fig_", "tab_", "eq_")):
+            text = "".join(link.xpath(".//w:t/text()"))
+            check("\xa0" in text, "Number can wrap: " + text)
+    with ZipFile(path) as z:
+        check(len([x for x in z.namelist() if x.endswith(".odttf")]) == 6, "Embedded fonts")
+        media = {z.read(x) for x in z.namelist() if x.startswith("word/media/")}
+    return doc, anchors, media
+
+
+def paper():
+    doc, anchors, media = release("paper", "MocoExtendProblem")
+    original = (ROOT / "reference/paper.md").read_bytes()
+    check(sha256(original).hexdigest() == "3178132a46fa2915aeec7f61928df799724fad305f31227f9b9bbe3755612d3e",
+          "The archived source changed")
+    text = original.decode("utf-8-sig").replace("\r", "")
+    paragraphs = doc.paragraphs
+    titles = [p.text for p in paragraphs if p.style.name.startswith("Heading ")]
+    check(titles == re.findall(r"^#{1,2} (.+)$", text, re.M), "Section order")
+    original_code = re.search(r"```MATLAB\n(.*?)\n```", text, re.S)[1]
+    check([p.text for p in paragraphs if p.style.name == "Source Code"] == [original_code], "Code and comments")
+    expr = [re.sub(r"[_{} ^]", "", s) for s in re.findall(r"^J_.*$", text, re.M)]
+    math = ["".join(e.itertext()) for e in doc._element.xpath("//m:oMath")]
+    check([m for m in math if "=" in m] == expr and len(expr) == 3, "Formula terms")
+    positions = [p.text.strip() for p in paragraphs if p.style.name == "Numbered Equation"]
+    check(positions == ["(1)", "(2)", "(3)"], "Equation labels")
+    table, = [t for t in doc.tables if not t._tbl.xpath("./w:tblPr/w:tblpPr")]
+    cells = [[c.text.strip() for c in row.cells[1:]] for row in table.rows[1:]]
+    original_rows = [re.findall(r"\d+\.\d{6}", line) for line in text.splitlines() if line.startswith("|  $J_")]
+    with (SRC / "paper/tables/costs.csv").open(encoding="utf-8", newline="") as stream:
+        data = list(csv.reader(stream))[1:]
+    check(len(cells) == 3 and cells == original_rows == [row[1:] for row in data], "Table values")
+    check([re.sub(r"[_{} ]", "", row[0]) for row in data] == math[-3:], "Row labels")
+    for image in (SRC / "paper/figures").glob("*.png"):
+        check(image.read_bytes() in media, image.name)
+    check(len([p for p in paragraphs if p.style.name == "Image Caption"]) == 2, "Figure captions")
+    keys = set(re.findall(r"@([a-zA-Z]+\d{4})", text))
+    check({s[4:] for s in anchors if s.startswith("ref-")} == keys and len(keys) == 11, "Citations")
+    check(len(anchors) == 20 and anchors.count("fig_files") == 2, "Cross-file links")
+    check(len([p for p in paragraphs if p.style.name == "Bibliography"]) == 11, "Reference count")
+    check("Transactions on" in "\n".join(p.text for p in paragraphs), "Bibliography case")
+    check(len(doc._element.xpath("//a:hlinkClick")) >= 5, "Image click actions")
+    print("Paper OK | 2 original figures | 3 equations | 12 matching cells | 11 references | 20 links")
+
+
+def brief():
+    doc, anchors, _ = release("brief", "GridPaths")
+    check([len(t.columns) for t in doc.tables] == [3, 2], "Expected a CSV table and a Markdown table")
+    for row in doc.tables[0].rows[1:]:
+        n, steps, paths = (int(c.text) for c in row.cells)
+        check(steps == 2*n and paths == comb(2*n, n), "Incorrect grid counts")
+    check(anchors == ["eq_paths", "tab_paths", "tab_directions", "tab_paths"], "Brief links")
+    check(not doc._element.xpath("//w:tblpPr"), "Unexpected journal sidebar")
+    check(len([p for p in doc.paragraphs if p.style.name == "Numbered Equation"]) == 1, "Brief equation")
+    print("Brief OK | 1 equation | 2 tables with different shapes | 4 internal links | no journal metadata")
+
+
+if __name__ == "__main__":
+    paper()
+    brief()

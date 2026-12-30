@@ -29,8 +29,7 @@ affiliations:
 bibliography: paper.bib
 short-title: MocoExtendProblem
 include: issue.yml
-renderer: article
-layout: article-page
+classes: [article]
 csl: ../apa.csl
 link-citations: true
 build:
@@ -46,3 +45,6 @@ build:
 [Funding](sections/funding.md){.compose #funding}
 
 # References
+
+::: {#refs}
+:::

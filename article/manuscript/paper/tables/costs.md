@@ -1,6 +1,6 @@
 ---
 parser: csv-table
-renderer: data-table
+classes: [data-table]
 source: costs.csv
 anchor: tab_costs
 math-columns: [1]

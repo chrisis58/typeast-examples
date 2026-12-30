@@ -1,7 +1,6 @@
 ---
 title: Counting paths on a square grid
-renderer: article
-layout: article-page
+classes: [article]
 authors:
   - name: Typeast Contributors
 build:

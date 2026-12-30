@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文 · [全部示例](../README.zh-CN.md)
 
-这个独立工作区展示了如何用 [Typeast](https://github.com/chrisis58/typeast) 0.2.0a2 从 Markdown 和 CSV 生成可编辑的 Word 文档。两篇文章共用[同一个插件](src/articlekit/__init__.py)和[同一套构建队列](manuscript/defaults.yml)。
+这个独立工作区展示了如何用 [Typeast](https://github.com/chrisis58/typeast) 0.2.0a9 从 Markdown 和 CSV 生成可编辑的 Word 文档。两篇文章共用[同一个插件](src/articlekit/__init__.py)和[同一套构建队列](manuscript/defaults.yml)。
 
 | 稿件与源码 | 演示内容 | 成品预览 |
 | --- | --- | --- |
@@ -17,18 +17,20 @@
 
 ```powershell
 uv sync --locked
-uv run --locked typeast inspect pipeline manuscript/paper/index.md --format plain
-uv run --locked typeast check manuscript/paper/index.md
-uv run --locked typeast check manuscript/brief/index.md
-uv run --locked typeast publish manuscript/paper/index.md --no-diff
-uv run --locked typeast publish manuscript/brief/index.md --no-diff
+uv run --locked typeast parse manuscript/paper/index.md
+uv run --locked typeast parse manuscript/brief/index.md
+uv run --locked typeast inspect pipeline manuscript/paper/index.md --final --format plain
+uv run --locked typeast publish manuscript/paper/index.md
+uv run --locked typeast publish manuscript/brief/index.md
 uv run --locked python -m unittest discover -s tests
 uv run --locked python tools/verify.py
 ```
 
+`parse` 完成组合和交叉引用检查，默认只返回诊断。加 `-o output/paper.json` 可导出标准 Pandoc JSON。`inspect pipeline --final` 还会执行预渲染、Transform 和延迟回调，列出 Write 与 Layout 的计划。实际排版请运行 `render` 或 `publish`。
+
 成品写入 `output/paper/` 和 `output/brief/`。每次默认发布同时生成 `.pipeline.md`，记录各阶段统计及成品校验值。完整的 `.build.json` 含本机路径，发布后队列全部返回时才写入最终结果，留在本机查阅。
 
-**草稿**可以跳过字体嵌入以及发布队列，输出到单独路径。
+**草稿**可以跳过字体嵌入和发布队列。`render -o` 和 `parse -o` 都要求目标文件尚不存在。需要在固定路径重复构建时，使用 `publish`。
 
 ```powershell
 uv run --locked typeast render manuscript/paper/index.md --profile draft -o output/draft.docx
@@ -37,8 +39,9 @@ uv run --locked typeast render manuscript/paper/index.md --profile draft -o outp
 **PDF 发布**需要 Windows 桌面版 Word。可选依赖只安装到本项目的虚拟环境。`pdf` 配置启用 Typeast 内置的 `export-pdf`，用同一入口同时生成 DOCX 和 PDF。
 
 ```powershell
-uv run --locked --extra word typeast publish manuscript/paper/index.md --profile pdf --no-diff
-uv run --locked --extra word typeast publish manuscript/brief/index.md --profile pdf --no-diff
+uv run --locked --extra word typeast publish manuscript/paper/index.md --profile pdf
+uv run --locked --extra word typeast publish manuscript/brief/index.md --profile pdf
+uv run --locked --extra word python tools/verify.py
 ```
 
 [六页预览图](preview/pages/)来自仓库中的论文 PDF。验收新版 PDF 后，在 `article/` 中用 Poppler 重新生成预览图。
@@ -49,13 +52,12 @@ pdftoppm -scale-to 1200 -png preview/MocoExtendProblem.pdf preview/pages/paper
 
 ## 从一份新稿开始
 
-在 `manuscript/` 内新建目录和 `index.md`。下例可以独立发布，公式和引用都是原生、可编辑的 Word 元素。
+在 `manuscript/` 内新建目录和 `index.md`。入口需要 `title` 和 `classes: [article]`，作者和期刊信息可省略。下例可以独立发布，公式和引用都是原生、可编辑的 Word 元素。
 
 ```markdown
 ---
 title: Sums of consecutive numbers
-renderer: article
-layout: article-page
+classes: [article]
 authors:
   - name: Example Author
 ---
@@ -75,11 +77,11 @@ $$
 
 ### 组合章节
 
-在入口用 `[Methods](methods.md){.compose #methods}` 引入一个文件，组合链接单独占一段。被引入的正文子稿使用下面的结构。`section` 根据局部字段生成标题，和父文章共用同一 Word 节。多份章节使用 `section`，避免多个内置 Markdown 渲染器向同一节重复导出页眉标题。
+在入口中用独占一段的 `[Methods](methods.md){.compose #methods}` 引入子稿。下例中的 `Div.article-heading` 只插入标题，组合链接的 `#methods` 仍然指向整段子稿。`level` 取 1 至 6。全文共用一个 Word 节，页面布局匹配 `:root`，同时覆盖 Pandoc 生成的题名和参考文献。普通章节无需添加触发分节的 `.section`。内容自足的子稿可单独渲染。引用全文文献库或其他章节时，通过文章入口构建来解析这些引用。
 
 ```markdown
 ---
-renderer: section
+classes: [article-heading]
 heading: Methods
 level: 1
 ---
@@ -89,6 +91,8 @@ Describe the method here.
 
 普通图片写作 `![Caption](figure.png){#fig_demo width=180pt}`。图、表、公式的锚点分别使用 `fig_`、`tab_`、`eq_` 前缀。`[](#fig_demo)` 自动显示带不间断空格的英文编号。`[the diagram](#fig_demo)` 保留自定义文字。无标识的独立公式保留原样。图表和编号公式放在正文中，允许先引用、后定义。书签 ID 最长 40 个字符，仅使用英文字母、数字和下划线。
 
+[期刊论文入口](manuscript/paper/index.md)通过 `bibliography` 和 `csl` 选择 BibTeX 文献库与样式。参考文献标题后的空围栏 Div `{#refs}` 指定 Pandoc Citeproc 插入文献表的位置，使标题书签覆盖整个文献表。
+
 ### 从 CSV 生成表格
 
 [表格模板](manuscript/paper/tables/costs.md) 和 [数据](manuscript/paper/tables/costs.csv) 分开维护。正文使用 `[Results](tables/costs.md){.compose}`。模板中的 `source` 相对该模板解析，CSV 为 UTF-8 编码，第一行是表头。`math-columns` 使用从 1 开始的列号。其他字段按普通文本处理，CSV 内容不会作为 Markdown 执行。
@@ -96,7 +100,7 @@ Describe the method here.
 ```markdown
 ---
 parser: csv-table
-renderer: data-table
+classes: [data-table]
 source: results.csv
 anchor: tab_results
 math-columns: [1]
@@ -108,28 +112,46 @@ Performance by model.
 
 可删除 `widths` 改用等宽，或为每列设置一个正数权重。`data-table` 也可处理单张 Markdown 表。普通 Markdown 表的锚点写法见 [短稿](manuscript/brief/index.md)。
 
+### 检查解析快照
+
+CSV Parser 用 `ctx.resources.add(source)` 登记相对表格模板的路径。完整快照保存已解析的表格和 CSV 的 SHA-256。修改 CSV 后，恢复快照再渲染会收到警告，表格仍保留原有行。需要新数据时，重新解析源文件即可。
+
+```python
+from pathlib import Path
+from typeast.workspace import ParsedDocument, parse, render_bytes
+
+entry = Path("manuscript/brief/index.md")
+saved = parse(entry, profile="draft").to_json()
+restored = ParsedDocument.from_json(saved, config=Path("pyproject.toml"))
+docx = render_bytes(restored)
+```
+
 ## 各接入点的职责
 
-| 入口 | 示例与处理结果 |
-| --- | --- |
-| [pre-parse](src/articlekit/inputs.py) | `author-index` 根据单位键首次出现的顺序编号，支持多单位、无单位和无 ORCID |
-| [parser](src/articlekit/inputs.py) | 内置 `markdown` 读取正文并组合子稿，自定义 `csv-table` 将 CSV 和表题转换为 Pandoc Table |
-| [post-parse](src/articlekit/content.py) | `cross-references` 两次遍历完整 AST，登记可编号对象、补全链接，报告重复或未定义目标 |
-| [pre-render](src/articlekit/content.py) | `local-images` 核对本地图片，仅为未指定宽高的图片补上栏宽 |
-| [renderer](src/articlekit/content.py) | `section` 生成章节标题，`data-table` 分配列宽，`article` 建立逻辑节并通过 `ctx.section.export` 把题录交给版式层 |
-| [layout](src/articlekit/layout.py) | `article-page` 从 `ctx.exports` 读取作者信息，从 `ctx.inject` 读取页边距和可选出版信息。样式集区分作者、单位和编号公式 |
-| [post-render](src/articlekit/body.py) | `print-styles` 设置段落、图题、公式编号、三线表、链接颜色和代码宽度。`embed-fonts` [嵌入字体](src/articlekit/embed.py) |
-| [pre-publish](src/articlekit/release.py) | `check-links` 只读检查内部链接、外部关系及本机路径 |
-| [post-publish](src/articlekit/release.py) | `build-notes` 校验落盘文件并生成摘要。`pdf` 配置另外执行内置 `export-pdf` |
+[工作区配置](pyproject.toml)加载 `articlekit::Plugin`，由 [install 方法](src/articlekit/__init__.py)注册 Parser、Renderer 和 Hook。[构建队列](manuscript/defaults.yml)指定 Hook，三个 Renderer 阶段通过选择器匹配节点。
 
-用内置 `inspect` 查看扩展说明。省略语言选项时显示英文。
+| 阶段 | 职责 |
+| --- | --- |
+| [pre-parse](src/articlekit/inputs.py) | `author-index` 按单位首次出现的顺序编号。 |
+| [parser](src/articlekit/inputs.py) | `composable-markdown` 组合正文，`csv-table` 将 CSV 和 Markdown 表题转成 Pandoc Table。 |
+| [post-parse](src/articlekit/content.py) | `cross-references` 登记图、表和公式，再解析前向引用。 |
+| [pre-render](src/articlekit/content.py) | `local-images` 检查本地图片，按 A4 可用栏宽为未指定宽高的图片设置宽度。 |
+| [Transform](src/articlekit/content.py) | `Div.article` 通过 `ctx.section.export()` 导出题录，`Div.article-heading` 插入标题，`Div.data-table` 分配列宽。规则通过 `ctx.meta.param()` 读取局部参数。 |
+| [Write](src/articlekit/body.py) | `Div.article Table, Div.data-table Table` 通过 `ctx.native` 设置三线表，同时命中两个选择器也只执行一次。`Div.article Figure` 通过 `ctx.elements` 将绘图的替代文字同步到图片对象。 |
+| [Layout](src/articlekit/layout.py) | `layout::article-page` 在 `:root` 读取 `ctx.exports` 和 `ctx.meta.inject()`，设置页边距、署名、页眉页脚及可选的期刊侧栏。 |
+| [post-render](src/articlekit/body.py) | `print-styles` 处理段落、代码和公式，[`embed-fonts`](src/articlekit/embed.py) 嵌入字体。 |
+| [pre-publish](src/articlekit/release.py) | `check-links` 检查书签、外部链接及本机路径。 |
+| [post-publish](src/articlekit/release.py) | `build-notes` 核对 DOCX 摘要并生成可分享的管线清单。PDF 配置还会运行 `export-pdf`。 |
+
+离线帮助默认使用英文，添加 `--lang zh-CN` 可查看中文。Renderer 的完整标识包含阶段，无歧义时也可以用短名称。
 
 ```powershell
 uv run --locked typeast inspect parsers csv-table --lang zh-CN
-uv run --locked typeast inspect renderers article --lang zh-CN
+uv run --locked typeast inspect renderer transform::article --lang zh-CN
+uv run --locked typeast inspect renderer write::article-table --lang zh-CN
+uv run --locked typeast inspect renderer layout::article-page --lang zh-CN
 uv run --locked typeast inspect hooks cross-references --lang zh-CN
-uv run --locked typeast inspect layouts article-page
-uv run --locked typeast inspect styles article.math
+uv run --locked typeast inspect styles article.math --lang zh-CN
 ```
 
 ## 版式与核验

@@ -1,15 +1,14 @@
 """Print styles for a single article. No content matching or page-number rules."""
 from io import BytesIO
-from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_TAB_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.shared import Pt
 from docx.text.run import Run
-from typeast import post_render
+from typeast import PostRenderContext, WriteContext, hook, renderer
 
-from .content import EQUATION
+from .content import EQUATION, column_width
 from .furniture import TEXT, BLUE, CITATION, BLACK, fit, face, label, node, para
 from .layout import BYLINE, AFFILIATIONS
 
@@ -131,18 +130,29 @@ def code_fit(text, width):
     return 7, 80  # permit wrapping instead of compressing beyond this point
 
 
-def clean_description(p):
-    for inline in p._p.xpath(".//wp:inline"):
-        alt = inline.docPr.get("descr", "")
-        if "/" in alt or "\\" in alt:
-            if Path(alt).is_absolute() or alt.startswith("file:"):
-                alt = Path(alt).stem
-        for tag in [inline.docPr, *inline.xpath(".//pic:cNvPr")]:
-            tag.set("descr", alt)
+@renderer.write("Div.article Figure", name="figure-alt",
+                docs="articlekit::docs/cross-references.md",
+                summary="Keep the author’s alternative text on both the Word drawing and its picture.")
+def figure_alt(ctx: WriteContext) -> None:
+    for block in ctx.elements:
+        for drawing in block._element.xpath(".//wp:inline"):
+            alt = drawing.docPr.get("descr")
+            if alt:
+                for picture in drawing.xpath(".//pic:cNvPr"):
+                    picture.set("descr", alt)
 
 
-@post_render("print-styles", summary="Style flowing paragraphs, native equations, code and arbitrary-width tables.")
-def print_styles(ctx):
+@renderer.write("Div.article Table, Div.data-table Table", name="article-table",
+                docs="articlekit::docs/csv-table.md",
+                summary="Format native body tables with three horizontal rules and a repeating header.")
+def article_table(ctx: WriteContext) -> None:
+    table = ctx.native
+    rule_table(table, column_width(ctx.meta.inject("page", default={})))
+    ctx.report.update(rows=len(table.rows), columns=len(table.columns))
+
+
+@hook.post_render("print-styles", summary="Style flowing paragraphs, native equations and code.")
+def print_styles(ctx: PostRenderContext) -> bytes:
     doc = Document(BytesIO(ctx.data))
     page = doc.sections[0]
     width = page.page_width.pt - page.left_margin.pt - page.right_margin.pt
@@ -184,7 +194,6 @@ def print_styles(ctx):
             f.first_line_indent = Pt(-12)
             f.tab_stops.add_tab_stop(f.left_indent)
         elif style == "Captioned Figure":
-            clean_description(p)
             para(p, 12, 10)
             p.alignment = 1
             f.line_spacing = 1.0
@@ -215,7 +224,6 @@ def print_styles(ctx):
             para(p, 18, 8, 4)
             f.line_spacing = 1.15
         elif p._p.xpath(".//wp:inline"):
-            clean_description(p)
             f.line_spacing = 1.0
         elif p.text.strip() or p._p.xpath(".//m:oMath"):
             para(p, 12.5, 0 if (previous or "").startswith("Heading ") else 6)
@@ -224,10 +232,7 @@ def print_styles(ctx):
             continue
         style_text(p, size, bold=bold, code=style == "Source Code")
         previous = style
-    tables = [t for t in doc.tables if not t._tbl.xpath("./w:tblPr/w:tblpPr")]
-    for table in tables:
-        rule_table(table, width)
-    ctx.report.update(figures=figs, equations=eq, tables=len(tables), references=refs, code_blocks=codes)
+    ctx.report.update(figures=figs, equations=eq, references=refs, code_blocks=codes)
     result = BytesIO()
     doc.save(result)
     return result.getvalue()

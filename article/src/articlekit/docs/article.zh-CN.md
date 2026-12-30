@@ -1,9 +1,9 @@
-# 文章
+# 一篇文章共用一个 Word 节
 
-入口声明 `renderer: article` 和 `layout: article-page`，整篇共用一个连续的 Word 节。`title` 是正文题名，`short-title` 可缩短页眉页脚中的题名。作者列表可省略。
+入口声明 `title` 和 `classes: [article]`。内置 `composable-markdown` 将正文包在 `Div.article` 中。`transform::article` 通过 `ctx.section.export()` 导出题录。`layout::article-page` 在 `:root` 读取 `ctx.exports`，使题名、正文和参考文献共用一个 Word 节。`short-title` 可以缩短页眉页脚中的题名。
 
-`affiliations` 用键名标识机构，作者的 `affiliation` 可写一个键或一组键。`author-index` 按首次出现的顺序分配单位编号。ORCID 和通讯作者标记可省略。
+`affiliations` 用键名标识机构，作者的 `affiliation` 可写一个键或一组键。`author-index` 按首次出现的顺序分配单位编号。作者、ORCID 和通讯作者标记可省略。
 
-用 `[章节](part.md){.compose #part}` 组合子稿。多篇正文子稿共用一节时，建议统一使用 `renderer: section` 并提供 `heading`，避免各子稿重复导出页眉题名。`level` 范围为 1 至 6。
+用独占一段的 `[章节](part.md){.compose #part}` 组合子稿。在 `part.md` 中写入 `classes: [article-heading]`、`heading: Methods`，可选的 `level` 范围为 1 至 6。`transform::article-heading` 插入标题，链接目标仍在外层 Div 上。只在确实需要 Word 分节时使用 `.section`。
 
-省略 `provide.publication` 即使用普通文章版式。需要期刊侧栏时，可从独立文件加载刊头、DOI 和外链，并将左页边距设为至少 129 pt。
+省略 `provide.publication` 即使用普通文章版式。期刊示例通过独立文件加载刊头、DOI 和外链。需要侧栏时将 `provide.page.left-pt` 设为至少 129。在参考文献标题下放置空的 `{#refs}` 围栏 Div，让 Citeproc 在此插入文献表。

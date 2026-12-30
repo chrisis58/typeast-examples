@@ -1,120 +1,216 @@
-"""Small inputs independent of either published example."""
+"""Exercise the installed plugin on small, independent Typeast workspaces."""
+from hashlib import sha256
 from io import BytesIO
+import json
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
 import unittest
 from zipfile import ZipFile
 
-from typeast import PreParseContext, PrePublishContext, Template
-from typeast.workspace.pipeline import configure_pandoc
-from typeast.engine import parse_markdown
+from docx import Document
+import yaml
+
+from typeast import BuildInput, DiagnosticError, PrePublishContext, nodes, select, toolkit
+from typeast.workspace import ParsedDocument, inspect_pipeline, parse, publish, render_bytes
 
 from articlekit.body import code_fit
-from articlekit.content import cross_references, data_table, local_images, nodes, section
-from articlekit.inputs import author_index, csv_table
 from articlekit.release import check_links
 
-
-def setUpModule():
-    configure_pandoc()
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def tree(text):
-    return SimpleNamespace(ast=parse_markdown(text, Path.cwd()), report={}, resource_base=Path.cwd())
+class WorkspaceTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.src = self.root / "manuscript"
+        self.src.mkdir()
+        self.config = self.root / "pyproject.toml"
+        copyfile(ROOT / "pyproject.toml", self.config)
+        copyfile(ROOT / "manuscript/defaults.yml", self.src / "defaults.yml")
+
+    def source(self, filename, body, **fields):
+        path = self.src / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        header = yaml.safe_dump(fields, sort_keys=False) if fields else ""
+        path.write_text(f"---\n{header}---\n\n{body}\n" if header else body, encoding="utf-8")
+        return path
+
+    def entry(self, body="Text.", **fields):
+        fields.setdefault("title", "Notes")
+        return self.source("index.md", body, classes=["article"], **fields)
+
+    def draft(self, entry):
+        return Document(BytesIO(render_bytes(entry, profile="draft")))
 
 
-def authors(values, units):
-    args = {"authors": values, "affiliations": units}
-    return author_index(PreParseContext(Template(Path("paper.md"), args, ""))).params
-
-
-class MetadataTests(unittest.TestCase):
+class MetadataTests(WorkspaceTest):
     def test_affiliation_order(self):
-        data = authors([{"name": "A", "affiliation": ["b", "a", "b"]},
-                        {"name": "B", "affiliation": "a"}], {"a": "East", "b": "West"})
+        entry = self.entry(authors=[{"name": "A", "affiliation": ["b", "a", "b"]},
+                                    {"name": "B", "affiliation": "a"}],
+                           affiliations={"a": "East", "b": "West"})
+        data = parse(entry)["meta"]
         self.assertEqual(data["institutions"], ["West", "East"])
         self.assertEqual([a["numbers"] for a in data["authors"]], [[1, 2], [2]])
 
     def test_optional_orcid_and_institution(self):
-        self.assertEqual(authors([{"name": "A"}], {})["authors"][0]["numbers"], [])
+        entry = self.entry(authors=[{"name": "A"}])
+        self.assertEqual(parse(entry)["meta"]["authors"][0]["numbers"], [])
+        doc = self.draft(entry)
+        self.assertEqual(doc.core_properties.author, "A")
+        self.assertEqual(doc.paragraphs[1].style.name, "Article Byline")
+        self.assertNotIn("Article Affiliations", [p.style.name for p in doc.paragraphs])
+        self.assertFalse(any(p.style.name == "Article Byline" for p in self.draft(self.entry()).paragraphs))
 
     def test_unknown_institution(self):
-        with self.assertRaisesRegex(ValueError, "Unknown affiliation"):
-            authors([{"name": "A", "affiliation": "x"}], {})
+        entry = self.entry(authors=[{"name": "A", "affiliation": "x"}])
+        with self.assertRaisesRegex(DiagnosticError, "Unknown affiliation") as failure:
+            parse(entry)
+        self.assertEqual(failure.exception.extension, "author-index")
 
-    def test_section_levels(self):
-        ctx = SimpleNamespace(params={"heading": "A *section*", "level": 3}, blocks=[],
-                              path=Path("part.md"), report={})
-        self.assertEqual(section(ctx)[0]["c"][0], 3)
-        ctx.params["level"] = 7
-        with self.assertRaisesRegex(ValueError, "level"):
-            section(ctx)
+    def test_heading_is_local_and_keeps_the_composition_target(self):
+        self.source("part.md", "Body.", classes=["article-heading"], heading="A *section*", level=3)
+        entry = self.entry("[See below](#part)\n\n[Chapter](part.md){.compose #part}\n\n"
+                           "[Again](part.md){.compose #again}")
+        self.assertFalse(select(parse(entry), "Header"))
+        doc = self.draft(entry)
+        heads = [p for p in doc.paragraphs if p.style.name == "Heading 3"]
+        self.assertEqual([p.text for p in heads], ["A section", "A section"])
+        self.assertTrue(any(run.italic for run in heads[0].runs))
+        self.assertEqual(len(doc.sections), 1)
+        bookmarks = doc._element.xpath("//w:bookmarkStart/@w:name")
+        self.assertTrue({"part", "again"} <= set(bookmarks))
+
+    def test_standalone_heading_uses_its_own_fields(self):
+        chapter = self.source("part.md", "Text.", classes=["article-heading"], heading="Methods", level=2)
+        doc = self.draft(chapter)
+        self.assertEqual(doc.paragraphs[0].style.name, "Heading 2")
+        self.assertEqual(doc.paragraphs[0].text, "Methods")
+        self.assertFalse(doc.sections[0].header.paragraphs[0].text)
+
+    def test_article_requires_a_title(self):
+        entry = self.source("index.md", "Text.", classes=["article"])
+        with self.assertRaisesRegex(DiagnosticError, "non-empty title") as failure:
+            inspect_pipeline(entry, final=True)
+        self.assertEqual(failure.exception.extension, "transform::article")
+
+    def test_invalid_heading(self):
+        entry = self.entry("[Chapter](part.md){.compose}")
+        for heading, level in [("", 1), ("One\nTwo", 1), ("Title", 7)]:
+            with self.subTest(heading=heading, level=level):
+                self.source("part.md", "Body.", classes=["article-heading"], heading=heading, level=level)
+                with self.assertRaisesRegex(DiagnosticError, "heading|level") as failure:
+                    inspect_pipeline(entry, final=True)
+                self.assertEqual(failure.exception.extension, "transform::article-heading")
 
 
-class DataTests(unittest.TestCase):
-    def parse(self, text, **options):
-        with TemporaryDirectory() as tmp:
-            path = Path(tmp)
-            (path / "data.csv").write_text(text, encoding="utf-8")
-            template = Template(path / "table.md", {"source": "data.csv", **options}, "A *caption*.")
-            return csv_table(SimpleNamespace(template=template, report={}))["blocks"]
+class DataTests(WorkspaceTest):
+    def csv_entry(self, text, **options):
+        self.source("tables/data.csv", text)
+        options.setdefault("source", "data.csv")
+        self.source("tables/table.md", "A *caption*.", parser="csv-table", classes=["data-table"], **options)
+        return self.entry("[Results](tables/table.md){.compose}")
 
     def test_csv_literals_and_math(self):
-        blocks = self.parse('A,B,C,D\n"x,y",a|b,[literal](target),a^2\n', **{"math-columns": [4]})
-        values = [v["c"] for v in nodes(blocks) if v["t"] == "Str"]
-        self.assertTrue({"x,y", "a|b", "[literal](target)"} <= set(values))
-        self.assertFalse(any(v["t"] == "Link" for v in nodes(blocks)))
-        self.assertEqual([v["c"][1] for v in nodes(blocks) if v["t"] == "Math"], ["a^2"])
+        entry = self.csv_entry('A,B,C,D\n"x,y",a|b,[literal](target),a^2\n', **{"math-columns": [4]})
+        tree = parse(entry)
+        self.assertTrue({"x,y", "a|b", "[literal](target)"} <= set(nodes(tree["blocks"], "Str")))
+        self.assertFalse(select(tree, "Link"))
+        self.assertEqual([c[1] for c in nodes(tree["blocks"], "Math")], ["a^2"])
+        self.assertTrue(select(tree, "Div.data-table Table Emph"))
 
     def test_shape_and_columns(self):
         for text, options in [("a,b\n", {}), ("a,b\n1\n", {}),
                               ("a,b\n1,2\n", {"math-columns": [3]})]:
-            with self.subTest(text=text), self.assertRaises(ValueError):
-                self.parse(text, **options)
+            with self.subTest(text=text), self.assertRaises(DiagnosticError) as failure:
+                parse(self.csv_entry(text, **options))
+            self.assertEqual(failure.exception.extension, "csv-table")
 
     def test_csv_stays_in_template_folder(self):
-        with self.assertRaisesRegex(ValueError, "template folder"):
-            self.parse("", source="../other.csv")
+        with self.assertRaisesRegex(DiagnosticError, "template folder"):
+            parse(self.csv_entry("", source="../other.csv"))
 
-    def test_proportional_widths(self):
-        ctx = SimpleNamespace(blocks=self.parse("label,x,y\nA,0,1\n"), params={"widths": [2, 1, 1]}, report={})
-        result = data_table(ctx)
-        self.assertEqual([col[1]["c"] for col in result[0]["c"][2]], [.5, .25, .25])
+    def test_proportions_and_native_table(self):
+        entry = self.csv_entry("label,x,y\nA,0,1\n", widths=[2, 1, 1])
+        doc = self.draft(entry)
+        table, = doc.tables
+        widths = [col.width.pt for col in table.columns]
+        self.assertAlmostEqual(widths[0], 2 * widths[1], delta=0.2)
+        self.assertAlmostEqual(widths[1], widths[2], delta=0.2)
+        self.assertEqual(table.cell(1, 0).text, "A")
+        self.assertTrue(table.rows[0]._tr.xpath("./w:trPr/w:tblHeader"))
+        self.assertEqual(len(table._tbl.xpath(".//w:tcBorders/w:bottom")), 3)
+
+    def test_standalone_and_composed_table_have_the_same_widths(self):
+        entry = self.csv_entry("label,x,y\nA,0,1\n", widths=[1, 2, 3])
+        part = self.src / "tables/table.md"
+        for path in (entry, part):
+            table, = self.draft(path).tables
+            first, second, third = (column.width.pt for column in table.columns)
+            self.assertAlmostEqual(second, 2 * first, delta=0.2)
+            self.assertAlmostEqual(third, 3 * first, delta=0.2)
+            self.assertEqual(len(table._tbl.xpath("./w:tblPr/w:tblBorders")), 1)
+
+    def test_invalid_widths(self):
         for weights in ([1], [0, 1, 1], [True, 1, 2], [1, float("nan"), 1]):
-            ctx.params["widths"] = weights
-            with self.assertRaisesRegex(ValueError, "widths"):
-                data_table(ctx)
+            with self.subTest(weights=weights), self.assertRaisesRegex(DiagnosticError, "widths"):
+                inspect_pipeline(self.csv_entry("label,x,y\nA,0,1\n", widths=weights), final=True)
+
+    def test_changed_csv_warns_on_restore_and_a_fresh_parse_reads_the_new_row(self):
+        text = "a,b\n1,2\n"
+        entry = self.csv_entry(text, anchor="tab_count")
+        saved = parse(entry, profile="draft").to_json()
+        snapshot = json.loads(saved)
+        source = self.src / "tables/data.csv"
+        key = source.relative_to(self.root).as_posix()
+        self.assertEqual(snapshot["typeast"]["dependencies"], [key])
+        self.assertEqual(snapshot["typeast"]["resources"][key]["sha256"], sha256(source.read_bytes()).hexdigest())
+        self.assertNotIn("resources", snapshot["pandoc"])
+        self.source("tables/data.csv", text + "3,4\n")
+        restored = ParsedDocument.from_json(saved, config=self.config)
+        with self.assertWarnsRegex(UserWarning, "resource_changed"):
+            frozen = Document(BytesIO(render_bytes(restored)))
+        self.assertEqual(len(frozen.tables[0].rows), 2)
+        self.assertEqual(len(self.draft(entry).tables[0].rows), 3)
 
 
-class ReferenceTests(unittest.TestCase):
+class ReferenceTests(WorkspaceTest):
     def test_renumber_after_reordering(self):
         for names, number in [(("a", "b"), 2), (("b", "a"), 1)]:
             md = "See [](#eq_b) and [this expression](#eq_b).\n\n$$unlabelled$$\n\n"
             md += "\n\n".join(f"::: {{#eq_{key}}}\n\n$$x$$\n\n:::" for key in names)
-            ctx = tree(md)
-            cross_references(ctx)
-            links = [n["c"][1] for n in nodes(ctx.ast["blocks"]) if n["t"] == "Link"]
-            self.assertEqual(links[0][0]["c"], f"Equation\u00a0{number}")
-            self.assertEqual(links[1][0]["c"], "this")
-            self.assertEqual(ctx.report["objects"], {"Equation": 2})
+            links = select(parse(self.entry(md)), "Link")
+            self.assertEqual([toolkit.plain(n["c"][1]) for n in links], [f"Equation\u00a0{number}", "this expression"])
 
     def test_invalid_targets(self):
         block = "::: {#eq_test}\n\n$$x$$\n\n:::"
-        for md in ("[](#eq_missing)", "::: {#eq_b}\nText\n:::", block+"\n\n"+block):
-            with self.subTest(md=md), self.assertRaises(ValueError):
-                cross_references(tree(md))
+        for md in ("[](#eq_missing)", "::: {#eq_b}\nText\n:::", block + "\n\n" + block):
+            with self.subTest(md=md), self.assertRaises(DiagnosticError) as failure:
+                parse(self.entry(md))
+            self.assertEqual(failure.exception.extension, "cross-references")
 
     def test_code_and_normal_links(self):
-        ctx = tree("`[](#fig_bad)` and [normal](https://example.org)")
-        cross_references(ctx)
-        self.assertEqual(ctx.report["links"], 0)
+        tree = parse(self.entry("`[](#fig_bad)` and [normal](https://example.org)"))
+        self.assertEqual(select(tree, "Code")[0]["c"][1], "[](#fig_bad)")
+        self.assertEqual(select(tree, "Link")[0]["c"][2][0], "https://example.org")
 
 
-class OutputTests(unittest.TestCase):
+class OutputTests(WorkspaceTest):
     def test_missing_image(self):
-        with self.assertRaisesRegex(ValueError, "Missing local image"):
-            local_images(tree("![Example](absent-image.png)"))
+        with self.assertRaisesRegex(DiagnosticError, "Missing local image"):
+            self.draft(self.entry("![Example](absent-image.png)"))
+
+    def test_figure_alt_and_provided_width(self):
+        copyfile(ROOT / "manuscript/theme/link.png", self.src / "icon 1.png")
+        entry = self.entry('![Diagram](icon%201.png){#fig_test alt="Diagram description"}',
+                           provide={"page": {"left-pt": 100, "right-pt": 80}})
+        doc = self.draft(entry)
+        shape, = doc.inline_shapes
+        self.assertEqual(shape._inline.docPr.get("descr"), "Diagram description")
+        self.assertEqual(shape._inline.xpath(".//pic:cNvPr/@descr"), ["Diagram description"])
+        self.assertAlmostEqual(shape.width.pt, doc.sections[0].page_width.pt - 180, delta=0.1)
 
     def test_code_adapts_to_column(self):
         self.assertEqual(code_fit("short", 300), (8, 100))
@@ -127,8 +223,28 @@ class OutputTests(unittest.TestCase):
             f.writestr("word/document.xml",
                        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
                        '<w:hyperlink w:anchor="absent"/></w:document>')
+        entry = self.entry()
+        ctx = PrePublishContext(data=data.getvalue(), entry=entry, input=BuildInput(entry, self.config),
+                                render_bytes=render_bytes)
         with self.assertRaisesRegex(ValueError, "absent"):
-            check_links(PrePublishContext(data=data.getvalue(), entry=Path("paper.md")))
+            check_links(ctx)
+
+    def test_publication_records_renderer_stages_and_digest(self):
+        entry = self.entry("| A | B |\n|---|---|\n| 1 | 2 |", authors=[{"name": "A"}])
+        path = publish(entry, skip_hooks=("embed-fonts",))
+        report = json.loads(path.with_suffix(".build.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["status"], "completed")
+        stages = report["renderer"]
+        self.assertEqual(stages["write"][0]["identifier"], "write::article-table")
+        self.assertEqual(stages["layout"][0]["layout::article-page"]["sections"], [0])
+        notes = path.with_suffix(".pipeline.md").read_text(encoding="utf-8")
+        self.assertIn(sha256(path.read_bytes()).hexdigest(), notes)
+        self.assertNotIn(str(self.root), notes)
+        self.assertNotIn(self.root.as_posix(), notes)
+        self.assertNotIn("embed-fonts", notes)
+        names = ["transform::article", "write::article-table", "layout::article-page", "check-links", "build-notes"]
+        offsets = [notes.index(f"`{name}`") for name in names]
+        self.assertEqual(offsets, sorted(offsets))
 
 
 if __name__ == "__main__":

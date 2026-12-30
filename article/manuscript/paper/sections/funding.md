@@ -1,5 +1,5 @@
 ---
-renderer: section
+classes: [article-heading]
 heading: Funding
 ---
 

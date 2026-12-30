@@ -4,12 +4,12 @@ from dataclasses import replace
 from pathlib import Path
 import re
 
-from typeast import parser, pre_parse
-from typeast.engine import parse_markdown
+from typeast import ParserContext, PreParseContext, Template, hook, parser
+from typeast.builtins import parse_markdown
 
 
-@pre_parse("author-index", summary="Resolve named affiliations in order of first author use.")
-def author_index(ctx):
+@hook.pre_parse("author-index", summary="Resolve named affiliations in order of first author use.")
+def author_index(ctx: PreParseContext) -> Template:
     params = dict(ctx.template.params)
     units = params.get("affiliations", {})
     if not isinstance(units, dict):
@@ -45,9 +45,9 @@ def cell(value, math):
 
 @parser("csv-table", summary="Read a rectangular UTF-8 CSV with a Markdown caption and optional math columns.",
         docs="articlekit::docs/csv-table.md")
-def csv_table(ctx):
+def csv_table(ctx: ParserContext) -> dict:
     template = ctx.template
-    params = template.params
+    params = ctx.meta
     source = Path(params.get("source", ""))
     if source.is_absolute() or source.suffix.lower() != ".csv" or ".." in source.parts:
         raise ValueError("source must be a .csv file in the template folder or a subfolder")
@@ -55,6 +55,7 @@ def csv_table(ctx):
     path = (parent / source).resolve()
     if not path.is_relative_to(parent) or not path.is_file():
         raise ValueError(f"Missing local CSV: {source}")
+    ctx.resources.add(source)
     with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = [row for row in csv.reader(stream, strict=True) if row]
     if len(rows) < 2:

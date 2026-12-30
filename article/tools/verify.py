@@ -1,6 +1,7 @@
 """Acceptance checks for the two fixtures. No sample expectations live in the plugin."""
 import csv
 from hashlib import sha256
+from importlib.metadata import version
 import json
 from math import comb
 from pathlib import Path
@@ -26,13 +27,32 @@ def release(folder, stem):
     digest = sha256(path.read_bytes()).hexdigest()
     check(digest == report["output_sha256"] and digest in manifest, "Stale published file or manifest")
     check(str(ROOT) not in manifest and ROOT.as_posix() not in manifest, "Local path in manifest")
-    check("`data-table`" in manifest and "`article`" in manifest, "Missing renderer trace")
-    check({next(iter(e)) for e in report["parsers"]} == {"csv-table", "markdown"}, "Missing parser")
+    check(report["status"] == "completed" and report["typeast_version"] == version("typeast"),
+          "Rebuild both outputs with the installed Typeast")
+    check({next(iter(e)) for e in report["parsers"]} == {"csv-table", "composable-markdown"}, "Missing parser")
+    renderer = report["renderer"]
+    by_stage = {stage: [call["identifier"] for call in renderer[stage]] for stage in ("transform", "write")}
+    by_stage["layout"] = [next(iter(call)) for call in renderer["layout"]]
+    check(by_stage["transform"].count("transform::article") == 1, "Expected one article byline")
+    check(by_stage["transform"].count("transform::data-table") == 1, "Expected one CSV table")
+    check(by_stage["layout"] == ["layout::article-page"], "Expected one article layout")
+    for stage, identifiers in by_stage.items():
+        logged = re.findall(rf"^\| {stage} \| `([^`]+)`", manifest, re.M)
+        check(logged == identifiers, f"Missing or reordered {stage} calls")
     check(report["hooks"]["post-publish"][-1]["build-notes"]["report"]["verified"], "Missing digest check")
     if report["build_profile"] == "pdf":
         check(report["hooks"]["post-publish"][0]["export-pdf"]["status"] == "completed", "Export failed")
         check(path.with_suffix(".pdf").read_bytes().startswith(b"%PDF"), "No PDF")
     doc = Document(path)
+    check(len(doc.sections) == 1, "Title, body and references must share a single Word section")
+    tables = [t for t in doc.tables if not t._tbl.xpath("./w:tblPr/w:tblpPr")]
+    check(by_stage["write"].count("write::article-table") == len(tables), "Expected one write per body table")
+    for table in tables:
+        check(table._tbl.xpath("./w:tblPr/w:tblBorders/w:top/@w:val") == ["single"] and
+              table._tbl.xpath("./w:tblPr/w:tblBorders/w:bottom/@w:val") == ["single"], "Table borders")
+        header = table.rows[0]._tr
+        check(header.xpath("./w:trPr/w:tblHeader") and
+              len(header.xpath("./w:tc/w:tcPr/w:tcBorders/w:bottom")) == len(table.columns), "Header rule")
     xml = doc._element
     anchors = xml.xpath("//w:hyperlink/@w:anchor")
     marks = set(xml.xpath("//w:bookmarkStart/@w:name"))
@@ -73,10 +93,17 @@ def paper():
     for image in (SRC / "paper/figures").glob("*.png"):
         check(image.read_bytes() in media, image.name)
     check(len([p for p in paragraphs if p.style.name == "Image Caption"]) == 2, "Figure captions")
+    drawings = [drawing for p in paragraphs if p.style.name == "Captioned Figure"
+                for drawing in p._p.xpath(".//wp:inline")]
+    check(len(drawings) == 2 and all(d.docPr.get("descr") and
+          d.xpath(".//pic:cNvPr/@descr") == [d.docPr.get("descr")] for d in drawings), "Figure descriptions")
     keys = set(re.findall(r"@([a-zA-Z]+\d{4})", text))
     check({s[4:] for s in anchors if s.startswith("ref-")} == keys and len(keys) == 11, "Citations")
     check(len(anchors) == 20 and anchors.count("fig_files") == 2, "Cross-file links")
     check(len([p for p in paragraphs if p.style.name == "Bibliography"]) == 11, "Reference count")
+    marks = {b.get(qn("w:name")): b.get(qn("w:id")) for b in doc._element.xpath("//w:bookmarkStart")}
+    ends = doc._element.xpath("//w:bookmarkEnd/@w:id")
+    check(ends.index(marks["refs"]) < ends.index(marks["references"]), "Bibliography outside heading bookmark")
     check("Transactions on" in "\n".join(p.text for p in paragraphs), "Bibliography case")
     check(len(doc._element.xpath("//a:hlinkClick")) >= 5, "Image click actions")
     print("Paper OK | 2 original figures | 3 equations | 12 matching cells | 11 references | 20 links")

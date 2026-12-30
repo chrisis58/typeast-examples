@@ -1,6 +1,6 @@
 ---
 parser: csv-table
-renderer: data-table
+classes: [data-table]
 source: counts.csv
 anchor: tab_paths
 ---

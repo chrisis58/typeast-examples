@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "typeast-example-manual"
+version = "0.1.0.dev0"
+description = "PackBox Studio user manual typeset from Markdown with Typeast"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Typeast Contributors"}]
+dependencies = ["typeast==0.2.0a12", "python-docx>=1.1,<2"]
+
+[project.optional-dependencies]
+word = ["typeast[word]==0.2.0a12"]
+compare = ["pillow>=10", "pypdfium2>=5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.typeast]
+source-root = "manuscript"
+output-dir = "output"
+defaults = "manuscript/defaults.yml"
+
+[[tool.typeast.plugins]]
+factory = "manualkit::Plugin"

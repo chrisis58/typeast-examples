@@ -45,8 +45,20 @@ uv run --locked typeast publish manuscript/main.md
 
 [采购简报](tender/BRIEF.md)、投标文件和数据均为原创虚构材料，采用 [MIT 许可证](tender/LICENSE)，未使用真实企业资料或第三方标书。
 
+## [PackBox Studio 使用手册](manual/README.zh-CN.md)
+
+从[原版 Markdown](manual/manuscript/main.md) 和九张插图复排真实软件手册。Word 版 30 页，印刷版 31 页，含 16 张可编辑表格、连续编号的操作步骤和快捷键速查表。工作区锁定 PyPI 发布的 [Typeast 0.2.0a12](https://pypi.org/project/typeast/0.2.0a12/)。
+
+<a href="manual/preview/PackBox-Studio-User-Manual.pdf"><img width="31%" src="manual/preview/pages/dieline.png" alt="刀模图与标注"></a>
+<a href="manual/manuscript/main.md"><img width="31%" src="manual/preview/pages/screen.png" alt="应用界面说明"></a>
+<a href="manual/manuscript/defaults.yml"><img width="31%" src="manual/preview/pages/reference.png" alt="键盘与鼠标速查表"></a>
+
+[工作区指南](manual/README.zh-CN.md) · [DOCX](manual/preview/PackBox-Studio-User-Manual.docx) · [Word 版 PDF](manual/preview/PackBox-Studio-User-Manual.pdf) · [印刷版 PDF](manual/preview/PackBox-Studio-Print.pdf) · [对照记录](manual/FINDINGS.zh-CN.md) · [来源与 MIT 许可](manual/NOTICE.md)
+
+从仓库根目录依次运行 `cd manual`、`uv sync --locked` 和 `uv run --locked typeast publish manuscript/main.md`。原手册和插图由 sbarrak 发布。
+
 ## 版本与许可
 
-`main` 收录最新示例。文章工作区 `0.3.0` 和投标工作区 `0.1.0` 独立编号。复现已打标签的版本时，请检出 `<目录名>-v<版本>` 并保留对应的 `uv.lock`。
+`main` 收录最新示例。各工作区独立编号，版本见各自的 `pyproject.toml`。复现已打标签的版本时，请检出 `<目录名>-v<版本>` 并保留对应的 `uv.lock`。
 
 版权所有 © 2026 Typeast Contributors。原创示例代码、文档及数学短稿采用 [MIT 许可证](LICENSE)。文章示例中的预览为 Sundararajan 等人 [JOSS 论文](https://doi.org/10.21105/joss.07110)的复排预览，沿用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。作者署名、改动以及字体、图像和引用样式的许可详见[文章工作区的来源与许可](article/NOTICE.md)。

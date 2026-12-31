@@ -1,0 +1,77 @@
+manual:
+  publisher: PackBox Studio
+build:
+  output-filename: PackBox-Studio-User-Manual
+  read-only: false
+docx:
+  page-size: A4
+  compress-images: false
+  typography:
+    compatibility-mode: 15
+  defaults:
+    reset: true
+    font-latin: Calibri
+    font-east-asian: Calibri
+  styles:
+    Normal:
+      size-pt: 10.5
+      line-spacing: 1.15
+      widow-control: false
+    Body Text:
+      space-before-pt: 3
+      space-after-pt: 6
+    Manual Plate:
+      type: paragraph
+    Web Address:
+      type: character
+      font-color: '1D4ED8'
+    Verbatim Char:
+      font: Consolas
+      size-pt: 9.5
+    Heading 1:
+      font: Calibri
+      bold: true
+      size-pt: 17
+      font-color: '13253F'
+      space-before-pt: 12
+      space-after-pt: 7
+      keep-with-next: false
+      keep-together: false
+    Heading 2:
+      font: Calibri
+      bold: true
+      size-pt: 13.5
+      space-before-pt: 13
+      space-after-pt: 7
+      keep-with-next: false
+      keep-together: false
+      font-color: '1D4ED8'
+    Heading 3:
+      font: Calibri
+      bold: true
+      size-pt: 11.5
+      space-before-pt: 13
+      space-after-pt: 7
+      keep-with-next: false
+      keep-together: false
+      font-color: '13253F'
+profiles:
+  pdf:
+    build:
+      post-publish: [export-pdf]
+  print:
+    manual:
+      bottom-margin-pt: 55
+    build:
+      output-filename: PackBox-Studio-Print
+      post-publish: [export-pdf]
+    docx:
+      styles:
+        Manual Plate:
+          keep-with-next: true
+        Heading 2:
+          keep-with-next: true
+        Heading 3:
+          keep-with-next: true
+        Normal:
+          widow-control: true

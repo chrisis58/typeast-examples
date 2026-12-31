@@ -45,8 +45,20 @@ uv run --locked typeast publish manuscript/main.md
 
 The [buyer’s brief](tender/BRIEF.md), proposal and data are original, fictional materials under the [MIT License](tender/LICENSE). No real bidder documents or third-party tender text were used.
 
+## [PackBox Studio user manual](manual/README.md)
+
+Rebuild a real software handbook from [its Markdown](manual/manuscript/main.md) and nine original illustrations. The 30-page Word edition and 31-page print edition include 16 editable tables, numbered procedures and a keyboard reference. The workspace pins [Typeast 0.2.0a12](https://pypi.org/project/typeast/0.2.0a12/) from PyPI.
+
+<a href="manual/preview/PackBox-Studio-User-Manual.pdf"><img width="31%" src="manual/preview/pages/dieline.png" alt="Dieline and labels"></a>
+<a href="manual/manuscript/main.md"><img width="31%" src="manual/preview/pages/screen.png" alt="PackBox Studio window"></a>
+<a href="manual/manuscript/defaults.yml"><img width="31%" src="manual/preview/pages/reference.png" alt="Keyboard and mouse tables"></a>
+
+[Guide](manual/README.md) · [Word](manual/preview/PackBox-Studio-User-Manual.docx) · [Word PDF](manual/preview/PackBox-Studio-User-Manual.pdf) · [Print PDF](manual/preview/PackBox-Studio-Print.pdf) · [Comparison](manual/FINDINGS.md) · [Source and MIT notices](manual/NOTICE.md)
+
+Run `cd manual`, `uv sync --locked` and `uv run --locked typeast publish manuscript/main.md` from the repository root. The original manual and artwork are © 2026 sbarrak.
+
 ## Versions and licenses
 
-`main` lists the latest workspaces. The article (`0.3.0`) and tender (`0.1.0`) workspaces are versioned independently. For a tagged release, check out `<folder>-v<version>` and keep the matching `uv.lock`.
+`main` lists the latest workspaces. Each workspace has its own version in `pyproject.toml`. For a tagged release, check out `<folder>-v<version>` and keep the matching `uv.lock`.
 
 © 2026 Typeast Contributors. Original example code, documentation and the math note are available under the [MIT License](LICENSE). The journal article previews show a re-typeset [JOSS article by Sundararajan et al.](https://doi.org/10.21105/joss.07110) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [article notices](article/NOTICE.md) for attribution, changes and the terms for fonts, artwork and citation styles.

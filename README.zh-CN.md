@@ -25,8 +25,28 @@ uv run --locked typeast publish manuscript/brief/index.md
 
 打开 `output/brief/GridPaths.docx` 查看成品。[管线清单](article/preview/GridPaths.pipeline.md)列出实际执行的 Transform、Write 和 Layout 规则。在 [counts.csv](article/manuscript/brief/counts.csv) 末尾追加 `5,10,252`，再次发布就能看到表 1 多出一行。
 
+## [社区图书馆投标文件](tender/README.zh-CN.md)
+
+使用 Typeast `0.2.0a11` 从同一套稿件生成 26 页合订本、商务报价册和独立的技术响应册。一份 CSV 联动投标函、开标一览表和分项表的金额。20 项需求可从[逐项响应表](tender/preview/pages/matrix.png)跳到具体条款。合订本使用 [25 个 Word 命名样式](tender/README.zh-CN.md#在成品中查看样式)，包括两级目录、三级标题、双层表头、签署栏和[按章编号的插图](tender/preview/pages/transfer.png)。
+
+<a href="tender/preview/Library-Bid.pdf"><img width="31%" src="tender/preview/pages/cover.png" alt="虚构投标文件封面"></a>
+<a href="tender/manuscript/commercial/items.csv"><img width="31%" src="tender/preview/pages/prices.png" alt="含税分项报价"></a>
+<a href="tender/manuscript/technical/schedule.md"><img width="31%" src="tender/preview/pages/schedule.png" alt="八周进度计划"></a>
+
+[工作区指南](tender/README.zh-CN.md) · [合订本 DOCX](tender/preview/docx/Library-Bid.docx) · [合订本 PDF](tender/preview/Library-Bid.pdf) · [商务册 PDF](tender/preview/Library-Price.pdf) · [技术册 PDF](tender/preview/Library-Technical.pdf)
+
+从克隆仓库的上一级目录运行以下命令，在投标工作区生成 `output/Library-Bid.docx`。
+
+```sh
+cd typeast-examples/tender
+uv sync --locked
+uv run --locked typeast publish manuscript/main.md
+```
+
+[采购简报](tender/BRIEF.md)、投标文件和数据均为原创虚构材料，采用 [MIT 许可证](tender/LICENSE)，未使用真实企业资料或第三方标书。
+
 ## 版本与许可
 
-`main` 收录最新示例。文章工作区的版本为 `0.3.0`，示例和 Typeast 引擎各自独立编号。复现指定版本的教程时，请检出教程引用的 `article-v<版本>` 标签并保留对应的 `uv.lock`。
+`main` 收录最新示例。文章工作区 `0.3.0` 和投标工作区 `0.1.0` 独立编号。复现已打标签的版本时，请检出 `<目录名>-v<版本>` 并保留对应的 `uv.lock`。
 
-版权所有 © 2026 Typeast Contributors。原创示例代码、文档及数学短稿采用 [MIT 许可证](LICENSE)。上图为 Sundararajan 等人 [JOSS 论文](https://doi.org/10.21105/joss.07110)的复排预览，沿用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。作者署名、改动以及字体、图像和引用样式的许可详见[文章工作区的来源与许可](article/NOTICE.md)。
+版权所有 © 2026 Typeast Contributors。原创示例代码、文档及数学短稿采用 [MIT 许可证](LICENSE)。文章示例中的预览为 Sundararajan 等人 [JOSS 论文](https://doi.org/10.21105/joss.07110)的复排预览，沿用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。作者署名、改动以及字体、图像和引用样式的许可详见[文章工作区的来源与许可](article/NOTICE.md)。

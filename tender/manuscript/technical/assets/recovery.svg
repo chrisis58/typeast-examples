@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ta="urn:typeast:svg" viewBox="0 0 960 322"
+     width="960" height="322" role="img" aria-labelledby="title desc">
+  <title id="title">故障恢复目标与分段时间预算</title>
+  <desc id="desc">以故障发生为零点。向前最多损失十五分钟数据。向后计划一百零五分钟完成试借，另留十五分钟处理异常。</desc>
+  <metadata><ta:raster width="2880"/></metadata>
+  <defs>
+    <pattern id="reserve" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M-3 3L3 -3 M0 12L12 0 M9 15L15 9" fill="none" stroke="#888" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="322" fill="white"/>
+  <!-- Linear scale: six SVG units per minute. -->
+  <g stroke="#1a1a1a" stroke-width="2" fill="none">
+    <path d="M180 63V46H900V63"/>
+    <path d="M90 215V239H180V215"/>
+    <path d="M180 67V160" stroke-width="3"/>
+    <path d="M900 65V118" stroke-dasharray="5 5" stroke-width="1.5"/>
+    <path d="M90 148H935 M924 141L936 148L924 155"/>
+    <path d="M90 135V160 M240 147V160 M330 147V160 M570 147V160 M720 147V160 M810 147V160 M900 147V160"/>
+    <rect x="180" y="119" width="630" height="29" fill="#e4e4e4"/>
+    <rect x="810" y="119" width="90" height="29" fill="url(#reserve)"/>
+    <path d="M240 119V148 M330 119V148 M570 119V148 M720 119V148"/>
+    <path d="M148 80H180V118 M810 119V80H776" stroke-width="1.6"/>
+    <circle cx="180" cy="119" r="4" fill="#111"/>
+    <circle cx="810" cy="119" r="4" fill="#111"/>
+  </g>
+  <g font-family="SimSun, Songti SC, Noto Serif CJK SC, serif" text-anchor="middle" fill="#111" font-size="22">
+    <text x="540" y="32" font-size="24" font-weight="bold">恢复时间目标（RTO）≤ 120 分钟</text>
+    <text x="138" y="87" text-anchor="end">故障发生</text>
+    <text x="763" y="87" text-anchor="end">三个点位完成试借</text>
+    <g font-family="Times New Roman, serif" font-size="24">
+      <text x="90" y="187">−15</text>
+      <text x="180" y="187" font-weight="bold">0</text>
+      <text x="240" y="187">10</text>
+      <text x="330" y="187">25</text>
+      <text x="570" y="187">65</text>
+      <text x="720" y="187">90</text>
+      <text x="810" y="187">105</text>
+      <text x="900" y="187">120</text>
+    </g>
+    <text x="210" y="221">冻结</text>
+    <text x="285" y="221">准备</text>
+    <text x="450" y="221">恢复备份与日志</text>
+    <text x="645" y="221">数据核对</text>
+    <text x="765" y="221">试借</text>
+    <text x="855" y="221">预留</text>
+    <text x="90" y="277" text-anchor="start" font-weight="bold">恢复点目标（RPO）≤ 15 分钟</text>
+    <text x="90" y="309" text-anchor="start">故障前可接受的数据损失窗口</text>
+    <text x="900" y="277" text-anchor="end">横轴为相对时间，单位为分钟</text>
+  </g>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ta="urn:typeast:svg" viewBox="0 0 960 398"
+     width="960" height="398" role="img" aria-labelledby="title desc">
+  <title id="title">跨馆归还与预约取书时序</title>
+  <desc id="desc">东站接收副本并取得转运单。西站签收、确认架位后，流通系统才向预约读者提供取书凭据。</desc>
+  <metadata><ta:raster width="2880"/></metadata>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="7" markerHeight="6" orient="auto">
+      <path d="M0 0 12 5 0 10Z" fill="#161616"/>
+    </marker>
+  </defs>
+  <rect width="960" height="398" fill="white"/>
+  <g fill="#f4f4f4" stroke="#222" stroke-width="2">
+    <rect x="5" y="6" width="180" height="50"/>
+    <rect x="262" y="6" width="180" height="50"/>
+    <rect x="518" y="6" width="180" height="50"/>
+    <rect x="775" y="6" width="180" height="50"/>
+  </g>
+  <g stroke="#656565" stroke-width="1.8" stroke-dasharray="7 6" fill="none">
+    <path d="M95 57V391 M352 57V391 M608 57V391 M865 57V391"/>
+  </g>
+  <g fill="none" stroke="#161616" stroke-width="2.3" marker-end="url(#arrow)">
+    <path d="M95 108H350"/>
+    <path d="M352 161H97"/>
+    <path d="M95 220H606" stroke-dasharray="12 6"/>
+    <path d="M608 275H354"/>
+    <path d="M352 328H863"/>
+    <path d="M865 381H610"/>
+  </g>
+  <g text-anchor="middle" fill="#111" font-family="SimSun, Songti SC, Noto Serif CJK SC, serif" font-size="22">
+    <g font-size="24" font-weight="bold">
+      <text x="95" y="39">东站服务台</text>
+      <text x="352" y="39">流通系统</text>
+      <text x="608" y="39">西站服务台</text>
+      <text x="865" y="39">预约读者</text>
+    </g>
+    <text x="223" y="96">登记归还 CP-041</text>
+    <text x="223" y="149">下发转运单 MV-021</text>
+    <rect x="234" y="186" width="236" height="29" fill="white"/>
+    <text x="352" y="208">凭转运单交接实物</text>
+    <text x="480" y="263">签收并确认架位</text>
+    <rect x="466" y="294" width="284" height="29" fill="white"/>
+    <text x="608" y="316">发放预约 Q-083 取书凭据</text>
+    <text x="736" y="369">到站核验取书</text>
+  </g>
+</svg>

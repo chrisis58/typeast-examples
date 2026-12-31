@@ -1,0 +1,24 @@
+lang: zh-CN
+bid:
+  project: 社区图书馆借阅与预约系统
+  reference: YT-TSG-2026-07
+  client: 云汀新区图书馆
+  supplier: 云汀文序信息技术有限公司
+  issued: 2026 年 12 月 18 日
+  delivery: 8 周
+  validity: 60 日
+  support: 12 个月
+build:
+  read-only: false
+  post-parse: [bid-review]
+  pre-render: [svg-rasterize]
+docx:
+  page-size: A4
+  margin-cm: 2.5
+  typography:
+    compatibility-mode: 15
+profiles:
+  pdf:
+    build:
+      pre-publish: [word-update]
+      post-publish: [export-pdf]

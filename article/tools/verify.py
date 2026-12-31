@@ -10,6 +10,7 @@ from zipfile import ZipFile
 
 from docx import Document
 from docx.oxml.ns import qn
+from lxml import etree
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "manuscript"
@@ -30,6 +31,9 @@ def release(folder, stem):
     check(report["status"] == "completed" and report["typeast_version"] == version("typeast"),
           "Rebuild both outputs with the installed Typeast")
     check({next(iter(e)) for e in report["parsers"]} == {"csv-table", "composable-markdown"}, "Missing parser")
+    check(report["schema_version"] == 2, "Unexpected build report schema")
+    check([next(iter(item)) for item in report["hooks"]["post-parse"]] == ["cross-references", "article-resources"],
+          "Missing reference or resource checks")
     renderer = report["renderer"]
     by_stage = {stage: [call["identifier"] for call in renderer[stage]] for stage in ("transform", "write")}
     by_stage["layout"] = [next(iter(call)) for call in renderer["layout"]]
@@ -62,6 +66,10 @@ def release(folder, stem):
             text = "".join(link.xpath(".//w:t/text()"))
             check("\xa0" in text, "Number can wrap: " + text)
     with ZipFile(path) as z:
+        if folder == "paper":
+            props = etree.fromstring(z.read("docProps/custom.xml"))
+            paths = {p.get("name"): p[0].text for p in props if p.get("name") in {"bibliography", "csl"}}
+            check(paths == {"bibliography": "paper.bib", "csl": "../apa.csl"}, "Citation paths must stay relative")
         check(len([x for x in z.namelist() if x.endswith(".odttf")]) == 6, "Embedded fonts")
         media = {z.read(x) for x in z.namelist() if x.startswith("word/media/")}
     return doc, anchors, media

@@ -16,6 +16,10 @@ FACES = {
 }
 
 
+def face_path(directory, family, style):
+    return directory / (family.replace(" ", "") + "-" + style + ".ttf")
+
+
 def emit(node):
     return ET.tostring(node, encoding="UTF-8", xml_declaration=True, standalone=True)
 
@@ -40,8 +44,9 @@ def embed(data, directory):
         ET.SubElement(node, qn("w:family"), {qn("w:val"): "modern" if family == "Hack" else "swiss"})
         ET.SubElement(node, qn("w:pitch"), {qn("w:val"): "fixed" if family == "Hack" else "variable"})
         for style in faces:
-            name = family.replace(" ", "") + "-" + style
-            raw = bytearray((directory / (name + ".ttf")).read_bytes())
+            path = face_path(directory, family, style)
+            name = path.stem
+            raw = bytearray(path.read_bytes())
             key = uuid5(NAMESPACE_URL, "urn:typeast:articlekit:" + name)
             for i in range(32):
                 raw[i] ^= key.bytes[15 - i % 16]

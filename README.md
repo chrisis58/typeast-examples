@@ -6,7 +6,7 @@ Each example is a self-contained [Typeast](https://github.com/chrisis58/typeast)
 
 ## [Article](article/README.md)
 
-The workspace pins Typeast `0.2.0a9`. Build a six-page journal article and a one-page mathematics note with one Python plugin. Markdown sections, equations, figures, citations and CSV data become an editable Word document.
+The workspace pins Typeast `0.2.0a11`. Build a six-page journal article and a one-page mathematics note with one Python plugin. Markdown sections, equations, figures, citations and CSV data become an editable Word document.
 
 <a href="article/preview/MocoExtendProblem.pdf"><img width="31%" src="article/preview/pages/paper-1.png" alt="Journal article with publication sidebar"></a>
 <a href="article/manuscript/paper/sections/showcases.md"><img width="31%" src="article/preview/pages/paper-4.png" alt="Three numbered equations"></a>
@@ -27,6 +27,6 @@ Open `output/brief/GridPaths.docx`. The [pipeline notes](article/preview/GridPat
 
 ## Versions and licenses
 
-`main` lists the latest workspaces. The article workspace is at `0.2.0` and follows its own version sequence. To reproduce a walkthrough, check out its `article-v<version>` tag and keep the matching `uv.lock`.
+`main` lists the latest workspaces. The article workspace is at `0.3.0` and follows its own version sequence. To reproduce a walkthrough, check out its `article-v<version>` tag and keep the matching `uv.lock`.
 
 © 2026 Typeast Contributors. Original example code, documentation and the math note are available under the [MIT License](LICENSE). The previews above show a re-typeset [JOSS article by Sundararajan et al.](https://doi.org/10.21105/joss.07110) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [article notices](article/NOTICE.md) for attribution, changes and the terms for fonts, artwork and citation styles.

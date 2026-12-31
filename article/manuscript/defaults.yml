@@ -3,7 +3,7 @@ lang: en-US
 build:
   read-only: false
   pre-parse: [author-index]
-  post-parse: [cross-references]
+  post-parse: [cross-references, article-resources]
   pre-render: [local-images]
   post-render: [print-styles, embed-fonts]
   pre-publish: [check-links]

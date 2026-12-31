@@ -11,6 +11,18 @@ SMALL = "MEP Small"
 BLUE = "0080FF"
 CITATION = "0000FF"
 BLACK = "000000"
+ORCID_ICON = "orcid.png"
+LINK_ICON = "link.png"
+
+
+def theme_images(issue, authors):
+    """Files used by the masthead, byline and publication sidebar."""
+    if issue.get("logo"):
+        yield issue["logo"]
+    if issue.get("links"):
+        yield LINK_ICON
+    if (issue.get("editor") and issue.get("editor-orcid")) or any(a.get("orcid") for a in authors):
+        yield ORCID_ICON
 
 
 def node(tag, **values):
@@ -97,7 +109,7 @@ def author_block(title, authors, units, src):
         if author.get("orcid"):
             label(p, " ")
             url = "https://orcid.org/" + author["orcid"]
-            icon(p, src / "orcid.png", 8, "ORCID " + author["orcid"], url)
+            icon(p, src / ORCID_ICON, 8, "ORCID " + author["orcid"], url)
         suffix = ",".join(map(str, author["numbers"]))
         if author.get("corresponding"):
             suffix += "¶"
@@ -198,7 +210,7 @@ def sidebar(doc, src, issue, title, width):
             p = row(3, True)
             label(p, name, link=url)
             label(p, " ")
-            icon(p, src / "link.png", 6, name, url)
+            icon(p, src / LINK_ICON, 6, name, url)
     if issue.get("editor"):
         p = row(16)
         rule(p, space=7)
@@ -206,7 +218,7 @@ def sidebar(doc, src, issue, title, width):
         label(p, issue["editor"], link=issue.get("editor-link"))
         if issue.get("editor-orcid"):
             label(p, " ")
-            icon(p, src / "orcid.png", 7, "Editor ORCID",
+            icon(p, src / ORCID_ICON, 7, "Editor ORCID",
                  "https://orcid.org/" + issue["editor-orcid"])
     if issue.get("reviewers"):
         label(row(6), "Reviewers", bold=True)

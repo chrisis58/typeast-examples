@@ -6,6 +6,7 @@ from pathlib import Path
 from shutil import copyfile
 from tempfile import TemporaryDirectory
 import unittest
+import warnings
 from zipfile import ZipFile
 
 from docx import Document
@@ -30,6 +31,9 @@ class WorkspaceTest(unittest.TestCase):
         self.config = self.root / "pyproject.toml"
         copyfile(ROOT / "pyproject.toml", self.config)
         copyfile(ROOT / "manuscript/defaults.yml", self.src / "defaults.yml")
+        (self.root / "fonts").mkdir()
+        for path in (ROOT / "fonts").glob("*.ttf"):
+            copyfile(path, self.root / "fonts" / path.name)
 
     def source(self, filename, body, **fields):
         path = self.src / filename
@@ -82,6 +86,21 @@ class MetadataTests(WorkspaceTest):
         self.assertEqual(len(doc.sections), 1)
         bookmarks = doc._element.xpath("//w:bookmarkStart/@w:name")
         self.assertTrue({"part", "again"} <= set(bookmarks))
+
+    def test_snapshot_heading_needs_no_manuscript_directory(self):
+        entry = self.entry("[Chapter](parts/chapter.md){.compose #part}")
+        self.source("parts/chapter.md", "Text.", classes=["article-heading"], heading="A *section*", level=2)
+        payload = parse(entry, profile="draft").to_json()
+        with TemporaryDirectory() as folder:
+            dest = Path(folder).resolve()
+            config = dest / "pyproject.toml"
+            copyfile(self.config, config)
+            restored = ParsedDocument.from_json(payload, config=config)
+            doc = Document(BytesIO(render_bytes(restored)))
+            headings = [p for p in doc.paragraphs if p.style.name == "Heading 2"]
+            self.assertEqual([p.text for p in headings], ["A section"])
+            self.assertFalse((dest / "manuscript").exists())
+            self.assertFalse(list(dest.rglob("*.md")))
 
     def test_standalone_heading_uses_its_own_fields(self):
         chapter = self.source("part.md", "Text.", classes=["article-heading"], heading="Methods", level=2)
@@ -163,6 +182,7 @@ class DataTests(WorkspaceTest):
         entry = self.csv_entry(text, anchor="tab_count")
         saved = parse(entry, profile="draft").to_json()
         snapshot = json.loads(saved)
+        self.assertEqual(snapshot["typeast"]["schema_version"], 5)
         source = self.src / "tables/data.csv"
         key = source.relative_to(self.root).as_posix()
         self.assertEqual(snapshot["typeast"]["dependencies"], [key])
@@ -174,6 +194,89 @@ class DataTests(WorkspaceTest):
             frozen = Document(BytesIO(render_bytes(restored)))
         self.assertEqual(len(frozen.tables[0].rows), 2)
         self.assertEqual(len(self.draft(entry).tables[0].rows), 3)
+
+
+class SnapshotAssetsTests(WorkspaceTest):
+    def test_only_active_assets_are_required(self):
+        entry = self.entry()
+        fonts = {"fonts/" + f.name for f in (ROOT / "fonts").glob("*.ttf")}
+        self.assertTrue(fonts)
+        for kwargs, expected in (({}, fonts), ({"profile": "pdf"}, fonts),
+                                 ({"profile": "draft"}, set()), ({"skip_hooks": ("embed-fonts",)}, set())):
+            with self.subTest(**kwargs):
+                info = json.loads(parse(entry, **kwargs).to_json())["typeast"]
+                self.assertEqual(set(info["dependencies"]), expected)
+                self.assertEqual(set(info["resources"]), expected)
+                self.assertFalse(info["absolute_resources"])
+
+    def test_changed_logo_warns_and_uses_the_new_file(self):
+        theme = self.src / "theme"
+        theme.mkdir()
+        logo = theme / "joss.png"
+        copyfile(ROOT / "manuscript/theme/joss.png", logo)
+        entry = self.entry(provide={"page": {"left-pt": 150}, "publication": {"logo": logo.name}})
+        payload = parse(entry, profile="draft").to_json()
+        self.assertEqual(set(json.loads(payload)["typeast"]["resources"]), {"manuscript/theme/joss.png"})
+        copyfile(ROOT / "manuscript/theme/link.png", logo)
+        with self.assertWarnsRegex(UserWarning, "resource_changed"):
+            restored = ParsedDocument.from_json(payload, config=self.config)
+            data = render_bytes(restored)
+        with ZipFile(BytesIO(data)) as doc:
+            self.assertIn(logo.read_bytes(), [doc.read(n) for n in doc.namelist() if n.startswith("word/media/")])
+
+    def test_snapshot_restores_the_journal_and_fonts_without_the_manuscript(self):
+        theme = self.src / "theme"
+        theme.mkdir()
+        for name in ("orcid.png", "link.png", "joss.png"):
+            copyfile(ROOT / "manuscript/theme" / name, theme / name)
+        entry = self.entry(authors=[{"name": "Example", "orcid": "0000-0000-0000-0000"}],
+                           provide={"page": {"left-pt": 150},
+                                    "publication": {"logo": "joss.png",
+                                                    "links": {"Project": "https://example.org/"}}})
+        doc = parse(entry)
+        payload = doc.to_json()
+        info = json.loads(payload)["typeast"]
+        self.assertFalse(info["absolute_resources"])
+        with TemporaryDirectory() as folder:
+            dest = Path(folder).resolve()
+            config = dest / "pyproject.toml"
+            copyfile(self.config, config)
+            for name, record in info["resources"].items():
+                path = dest / name
+                self.assertTrue(path.resolve().is_relative_to(dest))
+                path.parent.mkdir(parents=True, exist_ok=True)
+                copyfile(self.root / name, path)
+                self.assertEqual(sha256(path.read_bytes()).hexdigest(), record["sha256"])
+            self.assertFalse(list(dest.rglob("*.md")))
+            restored = ParsedDocument.from_json(payload, config=config)
+            with ZipFile(BytesIO(render_bytes(doc))) as left, ZipFile(BytesIO(render_bytes(restored))) as right:
+                self.assertEqual(set(left.namelist()), set(right.namelist()))
+                for part in left.namelist():
+                    if part.startswith(("word/media/", "word/fonts/")):
+                        self.assertEqual(left.read(part), right.read(part), part)
+
+    def test_only_an_active_font_change_warns(self):
+        entry = self.entry()
+        normal, draft = (parse(entry, profile=profile).to_json() for profile in (None, "draft"))
+        font = self.root / "fonts/Hack-Regular.ttf"
+        copyfile(ROOT / "fonts/Hack-Italic.ttf", font)
+        with self.assertWarnsRegex(UserWarning, "resource_changed.*Hack-Regular") as warning:
+            render_bytes(ParsedDocument.from_json(normal, config=self.config))
+        self.assertEqual(len(warning.warnings), 1)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", UserWarning)
+            render_bytes(ParsedDocument.from_json(draft, config=self.config))
+
+    def test_editor_icon_depends_on_the_active_sidebar(self):
+        theme = self.src / "theme"
+        theme.mkdir()
+        copyfile(ROOT / "manuscript/theme/orcid.png", theme / "orcid.png")
+        for editor, expected in (("", set()), ("Example", {"manuscript/theme/orcid.png"})):
+            with self.subTest(editor=editor):
+                publication = {"editor": editor, "editor-orcid": "0000-0000-0000-0000"}
+                entry = self.entry(provide={"page": {"left-pt": 150}, "publication": publication})
+                info = json.loads(parse(entry, profile="draft").to_json())["typeast"]
+                self.assertEqual(set(info["dependencies"]), expected)
 
 
 class ReferenceTests(WorkspaceTest):
@@ -224,7 +327,7 @@ class OutputTests(WorkspaceTest):
                        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
                        '<w:hyperlink w:anchor="absent"/></w:document>')
         entry = self.entry()
-        ctx = PrePublishContext(data=data.getvalue(), entry=entry, input=BuildInput(entry, self.config),
+        ctx = PrePublishContext(data=data.getvalue(), entry=entry, input=BuildInput(entry, self.config, provider="filesystem"),
                                 render_bytes=render_bytes)
         with self.assertRaisesRegex(ValueError, "absent"):
             check_links(ctx)
@@ -234,6 +337,8 @@ class OutputTests(WorkspaceTest):
         path = publish(entry, skip_hooks=("embed-fonts",))
         report = json.loads(path.with_suffix(".build.json").read_text(encoding="utf-8"))
         self.assertEqual(report["status"], "completed")
+        self.assertEqual(report["schema_version"], 2)
+        self.assertEqual(report["input"], {"provider": "filesystem", "identity": None})
         stages = report["renderer"]
         self.assertEqual(stages["write"][0]["identifier"], "write::article-table")
         self.assertEqual(stages["layout"][0]["layout::article-page"]["sections"], [0])
@@ -242,7 +347,8 @@ class OutputTests(WorkspaceTest):
         self.assertNotIn(str(self.root), notes)
         self.assertNotIn(self.root.as_posix(), notes)
         self.assertNotIn("embed-fonts", notes)
-        names = ["transform::article", "write::article-table", "layout::article-page", "check-links", "build-notes"]
+        names = ["cross-references", "article-resources", "transform::article", "write::article-table",
+                 "layout::article-page", "check-links", "build-notes"]
         offsets = [notes.index(f"`{name}`") for name in names]
         self.assertEqual(offsets, sorted(offsets))
 

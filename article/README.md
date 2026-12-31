@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md) · [All examples](../README.md)
 
-This standalone workspace builds editable Word documents from Markdown and CSV with [Typeast](https://github.com/chrisis58/typeast) 0.2.0a9. Two articles share the same [plugin](src/articlekit/__init__.py) and [build queues](manuscript/defaults.yml).
+This standalone workspace builds editable Word documents from Markdown and CSV with [Typeast](https://github.com/chrisis58/typeast) 0.2.0a11. Two articles share the same [plugin](src/articlekit/__init__.py) and [build queues](manuscript/defaults.yml).
 
 | Article source | Features | Preview |
 | --- | --- | --- |
@@ -112,7 +112,11 @@ Performance by model.
 
 ### Check what a saved parse contains
 
-The CSV parser calls `ctx.resources.add(source)` relative to the table template. The snapshot stores the parsed table and the CSV file’s SHA-256 digest. If the CSV changes, rendering a restored snapshot warns and uses the saved rows. Parse the source again to pick up new rows.
+Typeast 0.2.0a11 uses version 5 for full snapshots. If a snapshot from 0.2.0a9 raises `invalid_parsed_document`, parse the same source revision again with the original build options. `typeast parse -o` still exports standard Pandoc JSON.
+
+The CSV parser calls `ctx.resources.add(source, field="source")` relative to the table template. The snapshot stores the parsed table and the CSV file’s SHA-256 digest. If the CSV changes, rendering a restored snapshot warns and uses the saved rows. Parse the source again to pick up new rows.
+
+For [layout images and fonts](src/articlekit/docs/article.md), `article-resources` records only the files needed by the selected build. To move a snapshot, install the plugin and copy the workspace configuration and recorded resources with their relative paths. Directories that held only Markdown can be absent. A changed logo or font produces a warning and the new file appears in the output.
 
 ```python
 from pathlib import Path
@@ -133,6 +137,7 @@ The [workspace](pyproject.toml) loads `articlekit::Plugin`. Its [install method]
 | [pre-parse](src/articlekit/inputs.py) | `author-index` assigns affiliation numbers in order of first use. |
 | [parser](src/articlekit/inputs.py) | `composable-markdown` assembles the article. `csv-table` turns a CSV file and a Markdown caption into a Pandoc Table. |
 | [post-parse](src/articlekit/content.py) | `cross-references` indexes figures, tables and equations, then resolves forward references. |
+| [post-parse](src/articlekit/__init__.py) | `article-resources` queries `ctx.view` for the article and records the selected theme images and embedded fonts. |
 | [pre-render](src/articlekit/content.py) | `local-images` checks local files and supplies the available A4 column width for unsized images. |
 | [Transform](src/articlekit/content.py) | `Div.article` exports byline data through `ctx.section.export()`. `Div.article-heading` inserts headings. `Div.data-table` sets column proportions. The rules read local settings with `ctx.meta.param()`. |
 | [Write](src/articlekit/body.py) | `Div.article Table, Div.data-table Table` styles each `ctx.native` table once, even when both selectors match. `Div.article Figure` copies the drawing’s alternative text to its picture using `ctx.elements`. |
@@ -149,6 +154,7 @@ uv run --locked typeast inspect renderer transform::article
 uv run --locked typeast inspect renderer write::article-table
 uv run --locked typeast inspect renderer layout::article-page
 uv run --locked typeast inspect hooks cross-references
+uv run --locked typeast inspect hooks article-resources
 uv run --locked typeast inspect styles article.math
 ```
 

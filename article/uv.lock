@@ -1027,7 +1027,7 @@ wheels = [
 
 [[package]]
 name = "typeast"
-version = "0.2.0a9"
+version = "0.2.0a11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cookiecutter" },
@@ -1040,9 +1040,9 @@ dependencies = [
     { name = "rich" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/85/e1/9cf96a73077cea6464b4fd1740cbcd31f04539af81c6197690e670eec511/typeast-0.2.0a9.tar.gz", hash = "sha256:02dc3c93e226fe4c1c73cce97a3b66262e03a2d3087489f0eaa927650e2010dd", size = 488976, upload-time = "2026-12-30T11:18:20.883Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d9/9f/8c3d034158bc6d4ed7632038707c9ae7f8d73443afc3fd69c89554659395/typeast-0.2.0a11.tar.gz", hash = "sha256:dd34541de6b473f853fa993f1167ea3c497d6f2efbe34731e93c4ec874431975", size = 515331, upload-time = "2026-12-31T07:51:21.202Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f3/c2/dcd82bf8b9795322ea7fe7f5423fb65473b8b04c1d2bfd470004fce86340/typeast-0.2.0a9-py3-none-any.whl", hash = "sha256:139cb4655daa4784f5901dbfa62b5866df74ac4e845d8ae48d0e56e7de489655", size = 312948, upload-time = "2026-12-30T11:18:19.66Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/e5/47a5263f8dbff156ef61a6f68c202ad514885041293ce260e277dd6d8c10/typeast-0.2.0a11-py3-none-any.whl", hash = "sha256:c1292e1600fe64267791b35784a036e92cae4e115fd92e215ceed60f37349162", size = 329983, upload-time = "2026-12-31T07:51:19.648Z" },
 ]
 
 [package.optional-dependencies]
@@ -1052,7 +1052,7 @@ word = [
 
 [[package]]
 name = "typeast-example-article"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "lxml" },
@@ -1071,8 +1071,8 @@ requires-dist = [
     { name = "lxml", specifier = ">=5,<7" },
     { name = "python-docx", specifier = ">=1.1,<2" },
     { name = "pyyaml", specifier = ">=6,<7" },
-    { name = "typeast", specifier = "==0.2.0a9" },
-    { name = "typeast", extras = ["word"], marker = "extra == 'word'", specifier = "==0.2.0a9" },
+    { name = "typeast", specifier = "==0.2.0a11" },
+    { name = "typeast", extras = ["word"], marker = "extra == 'word'", specifier = "==0.2.0a11" },
 ]
 provides-extras = ["word"]
 

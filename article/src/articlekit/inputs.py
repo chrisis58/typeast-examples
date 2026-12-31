@@ -55,7 +55,7 @@ def csv_table(ctx: ParserContext) -> dict:
     path = (parent / source).resolve()
     if not path.is_relative_to(parent) or not path.is_file():
         raise ValueError(f"Missing local CSV: {source}")
-    ctx.resources.add(source)
+    ctx.resources.add(source, field="source")
     with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = [row for row in csv.reader(stream, strict=True) if row]
     if len(rows) < 2:

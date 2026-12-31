@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文 · [全部示例](../README.zh-CN.md)
 
-这个独立工作区展示了如何用 [Typeast](https://github.com/chrisis58/typeast) 0.2.0a9 从 Markdown 和 CSV 生成可编辑的 Word 文档。两篇文章共用[同一个插件](src/articlekit/__init__.py)和[同一套构建队列](manuscript/defaults.yml)。
+这个独立工作区展示了如何用 [Typeast](https://github.com/chrisis58/typeast) 0.2.0a11 从 Markdown 和 CSV 生成可编辑的 Word 文档。两篇文章共用[同一个插件](src/articlekit/__init__.py)和[同一套构建队列](manuscript/defaults.yml)。
 
 | 稿件与源码 | 演示内容 | 成品预览 |
 | --- | --- | --- |
@@ -114,7 +114,11 @@ Performance by model.
 
 ### 检查解析快照
 
-CSV Parser 用 `ctx.resources.add(source)` 登记相对表格模板的路径。完整快照保存已解析的表格和 CSV 的 SHA-256。修改 CSV 后，恢复快照再渲染会收到警告，表格仍保留原有行。需要新数据时，重新解析源文件即可。
+Typeast 0.2.0a11 使用版本 5 的完整快照。恢复 0.2.0a9 的快照时若遇到 `invalid_parsed_document`，请用相同版本的源稿和原构建参数重新解析。`typeast parse -o` 仍导出标准 Pandoc JSON。
+
+CSV Parser 用 `ctx.resources.add(source, field="source")` 登记相对表格模板的路径。完整快照保存已解析的表格和 CSV 的 SHA-256。修改 CSV 后，恢复快照再渲染会收到警告，表格仍保留原有行。需要新数据时，重新解析源文件即可。
+
+`article-resources` 只登记本次构建所需的[版式图片与字体](src/articlekit/docs/article.zh-CN.md)。跨目录恢复时，先安装插件，再复制工作区配置和已登记的资源，保留它们的相对位置。只存放 Markdown 的目录可以省略。标志或字体发生变化时，恢复渲染会给出警告，成品采用新文件。
 
 ```python
 from pathlib import Path
@@ -135,6 +139,7 @@ docx = render_bytes(restored)
 | [pre-parse](src/articlekit/inputs.py) | `author-index` 按单位首次出现的顺序编号。 |
 | [parser](src/articlekit/inputs.py) | `composable-markdown` 组合正文，`csv-table` 将 CSV 和 Markdown 表题转成 Pandoc Table。 |
 | [post-parse](src/articlekit/content.py) | `cross-references` 登记图、表和公式，再解析前向引用。 |
+| [post-parse](src/articlekit/__init__.py) | `article-resources` 通过 `ctx.view` 查询文章作用域，登记本次构建所需的主题图片与嵌入字体。 |
 | [pre-render](src/articlekit/content.py) | `local-images` 检查本地图片，按 A4 可用栏宽为未指定宽高的图片设置宽度。 |
 | [Transform](src/articlekit/content.py) | `Div.article` 通过 `ctx.section.export()` 导出题录，`Div.article-heading` 插入标题，`Div.data-table` 分配列宽。规则通过 `ctx.meta.param()` 读取局部参数。 |
 | [Write](src/articlekit/body.py) | `Div.article Table, Div.data-table Table` 通过 `ctx.native` 设置三线表，同时命中两个选择器也只执行一次。`Div.article Figure` 通过 `ctx.elements` 将绘图的替代文字同步到图片对象。 |
@@ -151,6 +156,7 @@ uv run --locked typeast inspect renderer transform::article --lang zh-CN
 uv run --locked typeast inspect renderer write::article-table --lang zh-CN
 uv run --locked typeast inspect renderer layout::article-page --lang zh-CN
 uv run --locked typeast inspect hooks cross-references --lang zh-CN
+uv run --locked typeast inspect hooks article-resources --lang zh-CN
 uv run --locked typeast inspect styles article.math --lang zh-CN
 ```
 

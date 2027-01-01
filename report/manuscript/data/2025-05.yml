@@ -1,0 +1,53 @@
+# BLS Real Earnings, USDL-25-0956. Rates are published percentage changes.
+period: "2025-05"
+number: "25-0956"
+published: "2025-06-11"
+next_release: "2025-07-15"
+# Table columns are year-ago, two months ago, previous month, current month.
+# The 13 monthly real_hourly observations also supply the chart.
+
+all:
+  levels:
+    real_hourly: [11.14, 11.27, 11.27, 11.30]
+    real_weekly: [382.17, 386.56, 386.45, 387.74]
+    cpi: [313.140, 319.615, 320.321, 320.580]
+    hourly: [34.89, 36.02, 36.09, 36.24]
+    hours: [34.3, 34.3, 34.3, 34.3]
+    weekly: [1196.73, 1235.49, 1237.89, 1243.03]
+  monthly:
+    real_hourly: [0.4, 0.4, 0.0, 0.4, 0.0, 0.2, 0.1, -0.2, 0.0, 0.0, 0.4, 0.0, 0.3]
+    real_weekly: [0.7, 0.7, 0.0, 0.3]
+    cpi: [0.0, -0.1, 0.2, 0.1]
+    hourly: [0.4, 0.3, 0.2, 0.4]
+    hours: [0.3, 0.3, 0.0, 0.0]
+    weekly: [0.7, 0.6, 0.2, 0.4]
+  annual:
+    real_hourly: [0.8, 1.4, 1.5, 1.4]
+    real_weekly: [0.5, 1.2, 1.8, 1.5]
+    cpi: [3.2, 2.4, 2.3, 2.4]
+    hourly: [4.1, 3.9, 3.9, 3.9]
+    hours: [-0.3, -0.3, 0.3, 0.0]
+    weekly: [3.8, 3.6, 4.2, 3.9]
+
+production:
+  levels:
+    real_hourly: [9.75, 9.89, 9.90, 9.93]
+    real_weekly: [328.74, 334.25, 333.64, 334.68]
+    cpi: [307.233, 313.175, 313.729, 313.961]
+    hourly: [29.97, 30.97, 31.06, 31.18]
+    hours: [33.7, 33.8, 33.7, 33.7]
+    weekly: [1009.99, 1046.79, 1046.72, 1050.77]
+  monthly:
+    real_hourly: [0.3, 0.4, 0.2, 0.2, 0.2, 0.1, 0.1, -0.1, -0.1, 0.2, 0.2, 0.1, 0.3]
+    real_weekly: [0.4, 0.8, -0.2, 0.3]
+    cpi: [0.0, 0.0, 0.2, 0.1]
+    hourly: [0.4, 0.2, 0.3, 0.4]
+    hours: [0.0, 0.6, -0.3, 0.0]
+    weekly: [0.4, 0.8, 0.0, 0.4]
+  annual:
+    real_hourly: [0.8, 1.6, 1.9, 1.8]
+    real_weekly: [0.5, 1.7, 1.9, 1.8]
+    cpi: [3.3, 2.2, 2.1, 2.2]
+    hourly: [4.1, 3.9, 4.1, 4.0]
+    hours: [-0.3, 0.0, 0.0, 0.0]
+    weekly: [3.8, 3.9, 4.1, 4.0]

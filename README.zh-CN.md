@@ -57,6 +57,26 @@ uv run --locked typeast publish manuscript/main.md
 
 从仓库根目录依次运行 `cd manual`、`uv sync --locked` 和 `uv run --locked typeast publish manuscript/main.md`。原手册和插图由 sbarrak 发布。
 
+## [实际工资统计月报](report/README.zh-CN.md)
+
+同一个观测值同时写入导语、内嵌 Excel 工作表的 Word 柱状图和统计表。对照 [5 月版](report/preview/Real-Earnings-2025-05.pdf)与 [6 月版](report/preview/Real-Earnings-2025-06.pdf)中的 5 月数据，可以看到历史值如何随当期报告保留。
+
+<a href="report/preview/Real-Earnings-2025-06.docx"><img width="31%" src="report/preview/pages/chart.png" alt="月度变化原生图表"></a>
+<a href="report/manuscript/data/2025-06.yml"><img width="31%" src="report/preview/pages/table.png" alt="按小数点对齐的统计表"></a>
+<a href="report/manuscript/technical.md"><img width="31%" src="report/preview/pages/note.png" alt="双栏技术说明"></a>
+
+从仓库根目录依次运行 `cd report`、`uv sync --locked` 和 `uv run --locked typeast publish manuscript/main.md`。追加 `--profile may` 可生成上期报告。[BLS 公共领域材料及署名](report/NOTICE.md) · [MIT 许可代码](report/LICENSE) · [复排记录](report/FINDINGS.zh-CN.md)。
+
+## [算术试卷](exam/README.zh-CN.md)
+
+一份 Markdown 保存 36 道题。[普通卷](exam/preview/KS2-Arithmetic-2024.pdf)第 20 题用方格排出乘法竖式，[大字卷](exam/preview/KS2-Arithmetic-2024-Large.pdf)为同一道题留出一整页。只有生成[教师参考页](exam/preview/KS2-Arithmetic-2024-Key.pdf)时才读取答案文件。测试从 Word 读回排好的算式，逐题验算并核对 40 分的总分。
+
+<a href="exam/preview/KS2-Arithmetic-2024.docx"><img width="31%" src="exam/preview/pages/grid.png" alt="普通卷中的分数和竖式乘法方格"></a>
+<a href="exam/manuscript/questions.md"><img width="31%" src="exam/preview/pages/large.png" alt="大字卷中的分数和作答线"></a>
+<a href="exam/preview/KS2-Arithmetic-2024-Key.docx"><img width="31%" src="exam/preview/pages/key.png" alt="教师页的答案与分值"></a>
+
+从仓库根目录依次运行 `cd exam`、`uv sync --locked` 和 `uv run --locked typeast publish manuscript/main.md`。追加 `--profile large` 或 `--profile answers` 切换版本。题目取自英国 Standards and Testing Agency 2024 年 KS2 数学考试。[原件与英国政府开放许可](exam/NOTICE.md) · [MIT 许可代码](exam/LICENSE) · [复排记录](exam/FINDINGS.zh-CN.md)。
+
 ## 版本与许可
 
 `main` 收录最新示例。各工作区独立编号，版本见各自的 `pyproject.toml`。复现已打标签的版本时，请检出 `<目录名>-v<版本>` 并保留对应的 `uv.lock`。

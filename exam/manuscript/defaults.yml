@@ -1,0 +1,76 @@
+provide:
+  edition: standard
+# Last question on each pupil page, counted from page 4.
+params:
+  hook:
+    paper:
+      page-ends: [3, 6, 9, 12, 15, 18, 20, 23, 25, 28, 30, 32, 34, 36]
+build:
+  output-filename: KS2-Arithmetic-2024
+  read-only: false
+  post-parse: [paper]
+profiles:
+  large:
+    provide:
+      edition: large
+    params:
+      hook:
+        paper:
+          page-ends: [3, 6, 9, 12, 15, 17, 19, 20, 23, 24, 25, 28, 29, 30, 33, 35, 36]
+    build:
+      output-filename: KS2-Arithmetic-2024-Large
+  answers:
+    provide:
+      edition: answers
+    params:
+      hook:
+        paper:
+          page-ends: [18, 36]
+    build:
+      output-filename: KS2-Arithmetic-2024-Key
+docx:
+  page-size: A4
+  typography:
+    compatibility-mode: 15
+  defaults:
+    reset: true
+    font-latin: Arial
+    font-east-asian: Arial
+    language: en-GB
+  styles:
+    Normal:
+      font: Arial
+      font-color: '1C1C1B'
+      size-pt: 12
+      line-spacing-pt: 16
+      space-before-pt: 0
+      space-after-pt: 0
+      widow-control: false
+    Arithmetic:
+      type: paragraph
+      size-pt: 18
+      line-spacing-pt: 24
+    Large Arithmetic:
+      type: paragraph
+      size-pt: 32
+      bold: true
+      line-spacing-pt: 44
+    Large Instructions:
+      type: paragraph
+      size-pt: 24
+      bold: true
+      line-spacing-pt: 32
+      space-after-pt: 22
+    Method:
+      type: paragraph
+      size-pt: 10
+      bold: true
+      alignment: center
+      line-spacing-pt: 13
+    Key Row:
+      type: paragraph
+      size-pt: 13
+      line-spacing-pt: 31
+    Hyperlink:
+      type: character
+      font-color: '005CA9'

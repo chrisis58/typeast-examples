@@ -1,0 +1,89 @@
+build:
+  output-filename: Real-Earnings-2025-06
+  read-only: false
+  post-parse: [earnings]
+profiles:
+  may:
+    report-data: data/2025-05.yml
+    build:
+      output-filename: Real-Earnings-2025-05
+docx:
+  page-size: Letter
+  typography:
+    compatibility-mode: 15
+  defaults:
+    reset: true
+    font-latin: Times New Roman
+    language: en-US
+  styles:
+    Normal:
+      size-pt: 12
+      line-spacing-pt: 13.8
+      space-before-pt: 0
+      space-after-pt: 0
+      widow-control: false
+    Body Text:
+      space-after-pt: 13.8
+    First Paragraph:
+      space-after-pt: 13.8
+    Heading 1:
+      font: Times New Roman
+      font-color: '000000'
+      size-pt: 14
+      bold: true
+      line-spacing-pt: 16
+      alignment: center
+      space-before-pt: 13.8
+      space-after-pt: 13.8
+    Heading 2:
+      font: Times New Roman
+      font-color: '000000'
+      size-pt: 12
+      bold: true
+      line-spacing-pt: 13.8
+      space-before-pt: 0
+      space-after-pt: 13.8
+    Chart Caption:
+      type: paragraph
+      font: Arial
+      size-pt: 10
+      bold: true
+      line-spacing-pt: 11.5
+      keep-with-next: true
+      space-after-pt: 11.5
+    Table Heading:
+      type: paragraph
+      font: Arial
+      size-pt: 10
+      bold: true
+      keep-with-next: true
+      line-spacing-pt: 10.8
+      outline-level: 2
+    Statistical Cell:
+      type: paragraph
+      font: Arial
+      size-pt: 8
+      line-spacing-pt: 10.8
+    Table Note:
+      type: paragraph
+      font: Arial
+      size-pt: 8
+      line-spacing-pt: 8.9
+    Technical Heading:
+      type: paragraph
+      font: Arial
+      size-pt: 16
+      bold: true
+      line-spacing-pt: 19
+      outline-level: 1
+    Technical Text:
+      type: paragraph
+      font: Times New Roman
+      font-color: '000000'
+      size-pt: 10
+      alignment: justify
+      line-spacing-pt: 11.5
+      first-line-chars: 1
+    Hyperlink:
+      type: character
+      font-color: '000000'

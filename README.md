@@ -57,6 +57,26 @@ Rebuild a real software handbook from [its Markdown](manual/manuscript/main.md) 
 
 Run `cd manual`, `uv sync --locked` and `uv run --locked typeast publish manuscript/main.md` from the repository root. The original manual and artwork are © 2026 sbarrak.
 
+## [Real Earnings monthly report](report/README.md)
+
+A single observation feeds a sentence, a Word column chart with an embedded Excel sheet and a table. Compare the May figures in the [May](report/preview/Real-Earnings-2025-05.pdf) and [June](report/preview/Real-Earnings-2025-06.pdf) issues to see how a later revision leaves the previous report intact.
+
+<a href="report/preview/Real-Earnings-2025-06.docx"><img width="31%" src="report/preview/pages/chart.png" alt="Editable monthly chart"></a>
+<a href="report/manuscript/data/2025-06.yml"><img width="31%" src="report/preview/pages/table.png" alt="Statistical table with decimal tabs"></a>
+<a href="report/manuscript/technical.md"><img width="31%" src="report/preview/pages/note.png" alt="Two-column technical note"></a>
+
+Run `cd report`, `uv sync --locked` and `uv run --locked typeast publish manuscript/main.md`. Add `--profile may` for the earlier issue. [BLS public-domain material and attribution](report/NOTICE.md) · [MIT code](report/LICENSE) · [Comparison](report/FINDINGS.md).
+
+## [Arithmetic exam](exam/README.md)
+
+One file holds 36 questions. In the [standard paper](exam/preview/KS2-Arithmetic-2024.pdf) question 20 uses a grid for long multiplication. The [large-print paper](exam/preview/KS2-Arithmetic-2024-Large.pdf) gives it an entire page. Only the [teacher key](exam/preview/KS2-Arithmetic-2024-Key.pdf) reads the answers. The tests read the typeset calculations back from Word and verify all 40 marks.
+
+<a href="exam/preview/KS2-Arithmetic-2024.docx"><img width="31%" src="exam/preview/pages/grid.png" alt="A fraction and long multiplication on a Word grid"></a>
+<a href="exam/manuscript/questions.md"><img width="31%" src="exam/preview/pages/large.png" alt="Large-print fractions and answer lines"></a>
+<a href="exam/preview/KS2-Arithmetic-2024-Key.docx"><img width="31%" src="exam/preview/pages/key.png" alt="Teacher copy with results and marks"></a>
+
+Run `cd exam`, `uv sync --locked` and `uv run --locked typeast publish manuscript/main.md`. Add `--profile large` or `--profile answers` to switch editions. Adapted from the Standards and Testing Agency’s 2024 KS2 mathematics tests. [Crown copyright and Open Government Licence v3.0](exam/NOTICE.md) · [MIT code](exam/LICENSE) · [Comparison](exam/FINDINGS.md).
+
 ## Versions and licenses
 
 `main` lists the latest workspaces. Each workspace has its own version in `pyproject.toml`. For a tagged release, check out `<folder>-v<version>` and keep the matching `uv.lock`.

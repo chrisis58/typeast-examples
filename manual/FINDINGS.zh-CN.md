@@ -20,6 +20,8 @@
 
 ## 引擎修复与复验
 
+当前工作区锁定 [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/)。与原来的 a12 构建逐页对照，Word 版 30 页、印刷版 31 页的文字和 144 DPI 像素一致。16 张表、236 个单元格和 9 幅图的核验均通过。下文保留生成仓库预览时的记录。
+
 当前预览使用 [PyPI 版 Typeast 0.2.0a12](https://pypi.org/project/typeast/0.2.0a12/) 生成。在同一台电脑上分别用发布版和[开发提交 6451db0](https://github.com/chrisis58/typeast/commit/6451db0107af5c4b7f0e9c5d6c33e0fa203de42e) 构建默认、`pdf`、`print` 三种配置。逐份解包 DOCX 后，只有 `docProps/core.xml` 中的创建和修改时间不同。将两版 Word 导出的 PDF 分别与开发版重建结果、原有预览逐页比较，61 页的提取文字和 96 dpi 下的 RGB 像素完全一致。两版操作步骤均从 1 连续编号至 42。
 
 ### P1 · 跨页步骤编号

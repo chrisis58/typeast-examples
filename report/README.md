@@ -17,9 +17,11 @@ The May release gave real average weekly earnings of $387.74 for May. The June r
 
 In a **copy** of the June data, change the last value of `all.monthly.real_hourly` and rebuild. Compare the first paragraph, the last column of Chart 1 and the last monthly value in Table A-1. Those three places share a value. Other published measures remain independent. Word's **Edit Data** command opens the sheet embedded in each chart. To update the whole publication, edit the YAML and rebuild.
 
+[Nameplate and heading styles](manuscript/defaults.yml) control letter spacing and small caps. The [table rule](src/reportkit/native.py) assigns `Statistical Label` to row labels and `Statistical Value` to numbers. Edit those two styles in Word to adjust dot leaders and decimal alignment across both tables.
+
 ## Build
 
-Use Python 3.10 or later and [uv](https://docs.astral.sh/uv/) from this directory. The lock selects [Typeast development commit 85b28b7](https://github.com/chrisis58/typeast/commit/85b28b750233d8d352499c0563b344b46675eb7d). No other repository is required.
+Use Python 3.10 or later and [uv](https://docs.astral.sh/uv/) from this directory. The lock selects [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/) from PyPI. No other repository is required.
 
 ```sh
 uv sync --locked

@@ -2,11 +2,11 @@
 
 [English](README.md) · 简体中文
 
-每个示例都是独立的 [Typeast](https://github.com/chrisis58/typeast) 工作区，各自维护 `pyproject.toml`、`uv.lock`、源文件和测试。选择一个示例，进入对应目录后按指南运行即可。
+五个示例都锁定 PyPI 的 [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/)。每个工作区独立维护 `pyproject.toml`、`uv.lock`、源文件和测试。选择一个示例，进入对应目录后按指南运行即可。
 
 ## [文章排版](article/README.zh-CN.md)
 
-文章工作区锁定 Typeast `0.2.0a11`。同一个 Python 插件可以排出六页期刊论文和一页数学短稿。Markdown 章节、公式、插图、引文和 CSV 数据共同生成一份可编辑的 Word 文档。
+同一个 Python 插件可以排出六页期刊论文和一页数学短稿。Markdown 章节、公式、插图、引文和 CSV 数据共同生成一份可编辑的 Word 文档。
 
 <a href="article/preview/MocoExtendProblem.pdf"><img width="31%" src="article/preview/pages/paper-1.png" alt="带有期刊信息侧栏的论文首页"></a>
 <a href="article/manuscript/paper/sections/showcases.md"><img width="31%" src="article/preview/pages/paper-4.png" alt="三个带编号的公式"></a>
@@ -27,7 +27,7 @@ uv run --locked typeast publish manuscript/brief/index.md
 
 ## [社区图书馆投标文件](tender/README.zh-CN.md)
 
-使用 Typeast `0.2.0a11` 从同一套稿件生成 26 页合订本、商务报价册和独立的技术响应册。一份 CSV 联动投标函、开标一览表和分项表的金额。20 项需求可从[逐项响应表](tender/preview/pages/matrix.png)跳到具体条款。合订本使用 [25 个 Word 命名样式](tender/README.zh-CN.md#在成品中查看样式)，包括两级目录、三级标题、双层表头、签署栏和[按章编号的插图](tender/preview/pages/transfer.png)。
+从同一套稿件生成 26 页合订本、商务报价册和独立的技术响应册。一份 CSV 联动投标函、开标一览表和分项表的金额。20 项需求可从[逐项响应表](tender/preview/pages/matrix.png)跳到具体条款。合订本使用 [25 个 Word 命名样式](tender/README.zh-CN.md#在成品中查看样式)，包括两级目录、三级标题、双层表头、签署栏和[按章编号的插图](tender/preview/pages/transfer.png)。
 
 <a href="tender/preview/Library-Bid.pdf"><img width="31%" src="tender/preview/pages/cover.png" alt="虚构投标文件封面"></a>
 <a href="tender/manuscript/commercial/items.csv"><img width="31%" src="tender/preview/pages/prices.png" alt="含税分项报价"></a>
@@ -47,7 +47,7 @@ uv run --locked typeast publish manuscript/main.md
 
 ## [PackBox Studio 使用手册](manual/README.zh-CN.md)
 
-从[原版 Markdown](manual/manuscript/main.md) 和九张插图复排真实软件手册。Word 版 30 页，印刷版 31 页，含 16 张可编辑表格、连续编号的操作步骤和快捷键速查表。工作区锁定 PyPI 发布的 [Typeast 0.2.0a12](https://pypi.org/project/typeast/0.2.0a12/)。
+从[原版 Markdown](manual/manuscript/main.md) 和九张插图复排真实软件手册。Word 版 30 页，印刷版 31 页，含 16 张可编辑表格、连续编号的操作步骤和快捷键速查表。
 
 <a href="manual/preview/PackBox-Studio-User-Manual.pdf"><img width="31%" src="manual/preview/pages/dieline.png" alt="刀模图与标注"></a>
 <a href="manual/manuscript/main.md"><img width="31%" src="manual/preview/pages/screen.png" alt="应用界面说明"></a>

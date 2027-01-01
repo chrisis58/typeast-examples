@@ -26,7 +26,40 @@ docx:
       space-after-pt: 13.8
     First Paragraph:
       space-after-pt: 13.8
+    Nameplate Title:
+      type: character
+      font: Arial
+      size-pt: 26
+      bold: true
+      font-color: '231F20'
+      letter-spacing-pt: 10.6
+    Nameplate Agency:
+      type: character
+      font: Arial
+      size-pt: 12
+      font-color: '173990'
+      letter-spacing-pt: 4.1
+    Nameplate Department:
+      type: character
+      font: Arial
+      size-pt: 8
+      font-color: '231F20'
+      letter-spacing-pt: 7.65
+    Reprint Mark:
+      type: character
+      font: Arial
+      size-pt: 12
+      bold: true
+      font-color: '335379'
+      letter-spacing-pt: 1.2
+    Reprint Label:
+      type: character
+      font: Arial
+      size-pt: 8
+      font-color: '335379'
+      letter-spacing-pt: 1.2
     Heading 1:
+      small-caps: true
       font: Times New Roman
       font-color: '000000'
       size-pt: 14
@@ -59,11 +92,6 @@ docx:
       keep-with-next: true
       line-spacing-pt: 10.8
       outline-level: 2
-    Statistical Cell:
-      type: paragraph
-      font: Arial
-      size-pt: 8
-      line-spacing-pt: 10.8
     Table Note:
       type: paragraph
       font: Arial

@@ -12,7 +12,7 @@
 
 ## 在本地构建
 
-安装 [uv](https://docs.astral.sh/uv/) 和 Python 3.10 或更高版本后，在示例仓库根目录执行以下命令。基础构建和可选的 Word 集成都锁定 PyPI 版 [Typeast 0.2.0a12](https://pypi.org/project/typeast/0.2.0a12/)。生成 DOCX 无需安装 Microsoft Word。
+安装 [uv](https://docs.astral.sh/uv/) 和 Python 3.10 或更高版本后，在示例仓库根目录执行以下命令。基础构建和可选的 Word 集成都锁定 PyPI 版 [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/)。生成 DOCX 无需安装 Microsoft Word。
 
 ```sh
 cd manual

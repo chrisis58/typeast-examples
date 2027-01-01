@@ -4,6 +4,7 @@ from io import BytesIO
 from docx import Document
 from docx.enum.text import WD_TAB_ALIGNMENT
 from docx.oxml.ns import qn
+from docx.shape import InlineShape
 from docx.shared import Pt
 from docx.text.run import Run
 from typeast import PostRenderContext, WriteContext, hook, renderer
@@ -132,14 +133,29 @@ def code_fit(text, width):
 
 @renderer.write("Div.article Figure", name="figure-alt",
                 docs="articlekit::docs/cross-references.md",
-                summary="Keep the author’s alternative text on both the Word drawing and its picture.")
+                summary="Preserve picture descriptions and the full column width of article figures.")
 def figure_alt(ctx: WriteContext) -> None:
-    for block in ctx.elements:
-        for drawing in block._element.xpath(".//wp:inline"):
-            alt = drawing.docPr.get("descr")
-            if alt:
-                for picture in drawing.xpath(".//pic:cNvPr"):
-                    picture.set("descr", alt)
+    drawings = [inline for block in ctx.elements for inline in block._element.xpath(".//wp:inline")]
+    for drawing in drawings:
+        alt = drawing.docPr.get("descr")
+        if alt:
+            for picture in drawing.xpath(".//pic:cNvPr"):
+                picture.set("descr", alt)
+
+    # Pandoc truncates the available width to whole points. Only restore
+    # that fraction for a single full-width picture, preserving its ratio.
+    images = ctx.select("Image")
+    if len(images) != 1 or len(drawings) != 1:
+        return
+    attrs = dict(images[0]["c"][0][2])
+    width = column_width(ctx.meta.inject("page", default={}))
+    if "height" in attrs or attrs.get("width") != f"{width}pt":
+        return
+    shape = InlineShape(drawings[0])
+    target = Pt(width)
+    if 0 < target - shape.width < Pt(1):
+        shape.height = round(shape.height * target / shape.width)
+        shape.width = target
 
 
 @renderer.write("Div.article Table, Div.data-table Table", name="article-table",

@@ -1057,7 +1057,7 @@ wheels = [
 
 [[package]]
 name = "typeast"
-version = "0.2.0a12"
+version = "0.2.0a13"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cookiecutter" },
@@ -1070,9 +1070,9 @@ dependencies = [
     { name = "rich" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fd/9f/163bb15e90c20d9ed9e95df61059ce32229e36e8b07f0f84f806ff7eff95/typeast-0.2.0a12.tar.gz", hash = "sha256:7ca49d268f18dee9c72c9b2b3a7b84212c31dc6dbc407eabfad8a187f64da453", size = 526504, upload-time = "2026-12-31T16:17:06.614Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3c/04/155c1cfde39363f16c9f17f990e73eafeebf13d64eb1253e2b2bdae67eda/typeast-0.2.0a13.tar.gz", hash = "sha256:a7afaaef668c13cd0d35f670aa34e73534cccba3a5aeb1adc5df647f3ed28de9", size = 567768, upload-time = "2027-01-01T12:28:46.348Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/ee/a48c8c94c8a3548b8576496dfcd7a88f8bd7f0c5d0c8bc113fc0a4630391/typeast-0.2.0a12-py3-none-any.whl", hash = "sha256:f7e028e03d40c7619ad6264fc5e3ded7cb540759af82b2a7ac247d1b9a3d6e95", size = 333903, upload-time = "2026-12-31T16:17:05.392Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/28/e28448ba3e6294c809cba3cf1c69c8d3c82f27c93937f73f2b778100e630/typeast-0.2.0a13-py3-none-any.whl", hash = "sha256:be520bf48976d72f2949d87898376eeb88d5905844efdc3a76fb1969b56d22b2", size = 355863, upload-time = "2027-01-01T12:28:44.731Z" },
 ]
 
 [package.optional-dependencies]
@@ -1103,8 +1103,8 @@ requires-dist = [
     { name = "pillow", marker = "extra == 'compare'", specifier = ">=10" },
     { name = "pypdfium2", marker = "extra == 'compare'", specifier = ">=5" },
     { name = "python-docx", specifier = ">=1.1,<2" },
-    { name = "typeast", specifier = "==0.2.0a12" },
-    { name = "typeast", extras = ["word"], marker = "extra == 'word'", specifier = "==0.2.0a12" },
+    { name = "typeast", specifier = "==0.2.0a13" },
+    { name = "typeast", extras = ["word"], marker = "extra == 'word'", specifier = "==0.2.0a13" },
 ]
 provides-extras = ["word", "compare"]
 

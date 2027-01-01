@@ -32,7 +32,7 @@ See the [article example](../article/README.md) for equations, cross-file refere
 
 ## Build the documents
 
-Use Python 3.10 or later and [uv](https://docs.astral.sh/uv/) in `tender/`. This workspace pins Typeast `0.2.0a11` and includes Pandoc. The default build writes editable documents to `output/` without launching Word.
+Use Python 3.10 or later and [uv](https://docs.astral.sh/uv/) in `tender/`. This workspace pins Typeast `0.2.0a13` and includes Pandoc. The default build writes editable documents to `output/` without launching Word.
 
 ```sh
 uv sync --locked

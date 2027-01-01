@@ -22,14 +22,14 @@
 ```
 
 - **题目与分值**　[入口文件](manuscript/main.md)只组合一次 36 道题。[解析后 Hook](src/examkit/plan.py) 核对题号、答案位置和 40 分的总分。[版本配置](manuscript/defaults.yml)只需列出各页最后一道题的编号。四道带 `.method` 的题在大字卷各占一页。
-- **Word 原生对象**　[Transform 与 Write](src/examkit/questions.py) 通过 `ctx.local` 传递单题信息。方格、竖式和评分栏均用 Word 表格绘制，分数保留为可编辑公式。[Layout](src/examkit/booklet.py) 设置双面打印的装订边和自动页码。
+- **Word 原生对象**　[Transform 与 Write](src/examkit/questions.py) 通过 `ctx.local` 传递单题信息。方格、竖式和评分栏均用 Word 表格绘制，分数保留为可编辑公式。[配置](manuscript/defaults.yml)为两份学生卷设置内外侧镜像页边距，为教师答案设置固定左右边距。[Layout](src/examkit/booklet.py) 把自动页码放在学生卷的外侧。
 - **教师用卷**　只有 `answers` 会读取[答案文件](manuscript/answers.yml)并将它登记为快照依赖。移走该文件，两份学生卷仍可构建。公开仓库含答案，分发给学生时只需提供对应试卷。
 
 在副本中把第 1 题的 `689 + 38` 改成 `588 + 38`，再把答案文件中的 `q1` 改成 `'626'`。重建三份文档后，[测试](tests/test_exam.py)会从 Word 表格读回算式与答案，以精确分数逐题验算。
 
 ## 构建
 
-在本目录使用 [uv](https://docs.astral.sh/uv/) 和 Python 3.10 或更高版本。锁文件固定到 [Typeast 开发提交 85b28b7](https://github.com/chrisis58/typeast/commit/85b28b750233d8d352499c0563b344b46675eb7d)。生成 DOCX 无需安装 Word 或另行克隆引擎仓库。文档与构建报告写入 `output/`。
+在本目录使用 [uv](https://docs.astral.sh/uv/) 和 Python 3.10 或更高版本。锁文件固定到 PyPI 上的 [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/)。生成 DOCX 无需安装 Word 或另行克隆引擎仓库。文档与构建报告写入 `output/`。
 
 ```sh
 uv sync --locked

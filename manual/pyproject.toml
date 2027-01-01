@@ -9,10 +9,10 @@ description = "PackBox Studio user manual typeset from Markdown with Typeast"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [{name = "Typeast Contributors"}]
-dependencies = ["typeast==0.2.0a12", "python-docx>=1.1,<2"]
+dependencies = ["typeast==0.2.0a13", "python-docx>=1.1,<2"]
 
 [project.optional-dependencies]
-word = ["typeast[word]==0.2.0a12"]
+word = ["typeast[word]==0.2.0a13"]
 compare = ["pillow>=10", "pypdfium2>=5"]
 
 [tool.setuptools.packages.find]

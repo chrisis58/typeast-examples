@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md) · [All examples](../README.md)
 
-This standalone workspace builds editable Word documents from Markdown and CSV with [Typeast](https://github.com/chrisis58/typeast) 0.2.0a11. Two articles share the same [plugin](src/articlekit/__init__.py) and [build queues](manuscript/defaults.yml).
+This standalone workspace builds editable Word documents from Markdown and CSV with [Typeast](https://github.com/chrisis58/typeast) 0.2.0a13. Two articles share the same [plugin](src/articlekit/__init__.py) and [build queues](manuscript/defaults.yml).
 
 | Article source | Features | Preview |
 | --- | --- | --- |
@@ -91,6 +91,8 @@ Describe the method here.
 
 Use `![Caption](figure.png){#fig_demo width=180pt}` for a figure and `[](#fig_demo)` for its automatically numbered link. An explicit description like `[the diagram](#fig_demo)` keeps its wording. The prefixes `fig_`, `tab_` and `eq_` identify numbered objects. Keep IDs unique, at most 40 ASCII letters, digits and underscores. Unlabelled displays stay unnumbered. The [brief](manuscript/brief/index.md) shows a named native Markdown table.
 
+Omit both `width` and `height` to fit a single figure to the A4 text column. Adjust the column with `provide.page.left-pt` and `right-pt`. An explicit width or height takes precedence, subject to the available page area.
+
 The [journal entry](manuscript/paper/index.md) sets `bibliography` and `csl` for BibTeX citations. An empty `{#refs}` fenced Div under the references heading tells Pandoc Citeproc where to insert the list, keeping it inside the heading’s bookmark.
 
 ### Build a table from CSV
@@ -112,7 +114,7 @@ Performance by model.
 
 ### Check what a saved parse contains
 
-Typeast 0.2.0a11 uses version 5 for full snapshots. If a snapshot from 0.2.0a9 raises `invalid_parsed_document`, parse the same source revision again with the original build options. `typeast parse -o` still exports standard Pandoc JSON.
+Typeast 0.2.0a13 uses version 5 for full snapshots. If a snapshot from 0.2.0a9 raises `invalid_parsed_document`, parse the same source revision again with the original build options. `typeast parse -o` still exports standard Pandoc JSON.
 
 The CSV parser calls `ctx.resources.add(source, field="source")` relative to the table template. The snapshot stores the parsed table and the CSV file’s SHA-256 digest. If the CSV changes, rendering a restored snapshot warns and uses the saved rows. Parse the source again to pick up new rows.
 
@@ -138,10 +140,10 @@ The [workspace](pyproject.toml) loads `articlekit::Plugin`. Its [install method]
 | [parser](src/articlekit/inputs.py) | `composable-markdown` assembles the article. `csv-table` turns a CSV file and a Markdown caption into a Pandoc Table. |
 | [post-parse](src/articlekit/content.py) | `cross-references` indexes figures, tables and equations, then resolves forward references. |
 | [post-parse](src/articlekit/__init__.py) | `article-resources` queries `ctx.view` for the article and records the selected theme images and embedded fonts. |
-| [pre-render](src/articlekit/content.py) | `local-images` checks local files and supplies the available A4 column width for unsized images. |
+| [pre-render](src/articlekit/content.py) | `local-images` checks local files, applies margins before Pandoc conversion and supplies the column width for unsized images. |
 | [Transform](src/articlekit/content.py) | `Div.article` exports byline data through `ctx.section.export()`. `Div.article-heading` inserts headings. `Div.data-table` sets column proportions. The rules read local settings with `ctx.meta.param()`. |
-| [Write](src/articlekit/body.py) | `Div.article Table, Div.data-table Table` styles each `ctx.native` table once, even when both selectors match. `Div.article Figure` copies the drawing’s alternative text to its picture using `ctx.elements`. |
-| [Layout](src/articlekit/layout.py) | `layout::article-page` reads `ctx.exports` and `ctx.meta.inject()` at `:root` to set margins, byline, header, footer and optional journal sidebar. |
+| [Write](src/articlekit/body.py) | `Div.article Table, Div.data-table Table` styles each `ctx.native` table once, even when both selectors match. `Div.article Figure` preserves alternative text and restores the fraction of a point that Pandoc trims from full-width figures. |
+| [Layout](src/articlekit/layout.py) | `layout::article-page` reads `ctx.exports` and `ctx.meta.inject()` at `:root` to set the byline, header, footer and optional journal sidebar. |
 | [post-render](src/articlekit/body.py) | `print-styles` formats paragraphs, code and equations. [`embed-fonts`](src/articlekit/embed.py) embeds the fonts. |
 | [pre-publish](src/articlekit/release.py) | `check-links` checks bookmarks, outgoing links and local paths. |
 | [post-publish](src/articlekit/release.py) | `build-notes` verifies the DOCX digest and writes a portable record. The PDF profile also runs `export-pdf`. |

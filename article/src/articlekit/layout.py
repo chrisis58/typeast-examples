@@ -1,5 +1,4 @@
 """A single article can use a journal sidebar or a plain reading layout."""
-from docx.shared import Pt
 from typeast import LayoutContext, LayoutTarget, StyleSet, StyleSpec, renderer
 
 from .furniture import author_block, masthead, sidebar
@@ -15,15 +14,12 @@ class Page:
 
     @renderer.layout(":root", name="article-page", styles=(FRONT,),
                      docs="articlekit::docs/article.md",
-                     writes=(LayoutTarget.PAGE_MARGINS, LayoutTarget.HEADER, LayoutTarget.FOOTER,
+                     writes=(LayoutTarget.HEADER, LayoutTarget.FOOTER,
                              "article.byline", "article.sidebar"),
                      summary="Place a byline, running title and optional publication information.")
     def apply(self, ctx: LayoutContext) -> None:
         doc, section = ctx.document, ctx.section
-        page = ctx.meta.inject("page", default={})
-        for side in ("top", "bottom", "left", "right"):
-            setattr(section, side + "_margin", Pt(page.get(side + "-pt", 72)))
-        # A standalone fragment needs a page, but has no article byline or masthead.
+        # Standalone fragments have margins but no article byline or masthead.
         data = ctx.exports.get("article")
         if data is None:
             return

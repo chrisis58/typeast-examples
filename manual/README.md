@@ -12,7 +12,7 @@ Rebuild the [original Markdown](https://github.com/sbarrak/packbox/blob/3b1b33e3
 
 ## Build the manual
 
-Run these commands from the examples repository with [uv](https://docs.astral.sh/uv/) and Python 3.10 or later. Both the standard build and the optional Word integration use [Typeast 0.2.0a12](https://pypi.org/project/typeast/0.2.0a12/) from PyPI. You can create the DOCX without Microsoft Word.
+Run these commands from the examples repository with [uv](https://docs.astral.sh/uv/) and Python 3.10 or later. Both the standard build and the optional Word integration use [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/) from PyPI. You can create the DOCX without Microsoft Word.
 
 ```sh
 cd manual

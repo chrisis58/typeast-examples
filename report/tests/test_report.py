@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from docx import Document
+from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from openpyxl import load_workbook
 import yaml
 from typeast import DiagnosticError
@@ -133,6 +134,25 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(len(doc.element.xpath('.//w:tblHeader')), 2)
             self.assertIn("INDEPENDENT REPRINT", doc.paragraphs[1].text)
             self.assertIn("Technical Note", [p.text for p in doc.paragraphs])
+
+    def test_nameplate_title_and_numeric_tabs_use_named_styles(self):
+        for _, _, data in self.documents.values():
+            doc = Document(BytesIO(data))
+            title = doc.paragraphs[0].runs[0]
+            self.assertEqual(title.style.name, "Nameplate Title")
+            self.assertEqual(title.style.element.xpath("w:rPr/w:spacing/@w:val"), ["212"])
+            self.assertFalse(title._r.xpath("w:rPr/w:spacing"))
+            self.assertTrue(doc.styles["Heading 1"].font.small_caps)
+            for table in doc.tables:
+                label, value = (cell.paragraphs[0] for cell in table.rows[1].cells[:2])
+                self.assertEqual((label.style.name, value.style.name), ("Statistical Label", "Statistical Value"))
+                dots, = label.style.paragraph_format.tab_stops
+                decimal, = value.style.paragraph_format.tab_stops
+                self.assertEqual(dots.position.pt, table.columns[0].width.pt - 5)
+                self.assertEqual((dots.alignment, dots.leader), (WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS))
+                self.assertEqual((decimal.position.pt, decimal.alignment), (34, WD_TAB_ALIGNMENT.DECIMAL))
+                self.assertTrue(label.text.endswith("\t"))
+                self.assertNotIn("\t", value.text)
 
     def test_invalid_series_fails_at_parse(self):
         root = workspace(self)

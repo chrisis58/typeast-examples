@@ -1,14 +1,13 @@
 """A4 booklets with a binding edge and outside page numbers."""
 from docx.enum.text import WD_TAB_ALIGNMENT
-from docx.oxml.ns import qn
 from docx.shared import Pt
 from typeast import LayoutContext, LayoutTarget, renderer
 
-from .word import Align, BLUE, field, font, layout, tag
+from .word import Align, BLUE, field, font, layout
 
 
-@renderer.layout(":root", name="booklet", writes=(LayoutTarget.PAGE_MARGINS, LayoutTarget.FOOTER),
-                 summary="Mirror the binding edge and place live PAGE fields in the footer.")
+@renderer.layout(":root", name="booklet", writes=(LayoutTarget.FOOTER,),
+                 summary="Place live page numbers on the outside edge of each booklet.")
 def booklet(ctx: LayoutContext) -> None:
     edition = ctx.meta.inject("edition", default="standard")
     doc = ctx.document
@@ -20,20 +19,8 @@ def booklet(ctx: LayoutContext) -> None:
     doc.core_properties.author = "Typeast Contributors"
     doc.core_properties.subject = "Independent practice edition, adapted from the Standards and Testing Agency"
     if not key:
-        settings = doc.settings.element
-        mirrored = settings.find(qn("w:mirrorMargins"))
-        if mirrored is None:
-            mirrored = tag("mirrorMargins")
-            settings.insert_element_before(mirrored, "w:bordersDoNotSurroundHeader", "w:defaultTabStop", "w:compat")
-        mirrored.set(qn("w:val"), "1")
         doc.settings.odd_and_even_pages_header_footer = True
         section.different_first_page_header_footer = True
-    section.left_margin = Pt(43 if key else 56.7 if large else 47.2)
-    section.right_margin = Pt(43 if key else 28.35)
-    section.top_margin = Pt(38 if key else 27 if large else 55.7)
-    section.bottom_margin = Pt(40 if key else 27 if large else 49)
-    section.header_distance = Pt(12)
-    section.footer_distance = Pt(16 if large else 25)
     if large:
         imprint = layout(section.first_page_footer.paragraphs[0], 14, align=Align.RIGHT)
         font(imprint.add_run("TYPEAST  /  PRACTICE EDITION"), 10)

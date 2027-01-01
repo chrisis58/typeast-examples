@@ -20,6 +20,8 @@ The separate `print` profile matches the published PDF’s 31 pages. It keeps he
 
 ## Engine fixes and verification
 
+The workspace now pins [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/). Both editions matched the a12 builds in text and rendered pixels at 144 dpi on all 30 Word pages and 31 print pages. Checks covered 16 tables, 236 cells and nine figures. The original preview checks follow.
+
 The previews use [Typeast 0.2.0a12 from PyPI](https://pypi.org/project/typeast/0.2.0a12/). We rebuilt the default, `pdf` and `print` profiles with the release and [development commit 6451db0](https://github.com/chrisis58/typeast/commit/6451db0107af5c4b7f0e9c5d6c33e0fa203de42e) on the same computer. After unpacking each DOCX, only the creation and modification timestamps in `docProps/core.xml` differed. Both Word exports matched their development builds and the earlier previews page by page. All 61 pages had identical extracted text and identical RGB pixels at 96 dpi. Both editions numbered the instructions from 1 through 42 without restarting.
 
 ### P1 · Numbering across page breaks

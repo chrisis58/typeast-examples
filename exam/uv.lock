@@ -4,8 +4,8 @@ requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.11' and python_full_version < '3.15' and platform_python_implementation != 'PyPy'",
-    "python_full_version < '3.11' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.11' and platform_python_implementation == 'PyPy'",
+    "python_full_version < '3.11' and platform_python_implementation != 'PyPy'",
     "python_full_version < '3.11' and platform_python_implementation == 'PyPy'",
 ]
 
@@ -1299,8 +1299,8 @@ wheels = [
 
 [[package]]
 name = "typeast"
-version = "0.2.0a13.dev3+g85b28b750"
-source = { git = "https://github.com/chrisis58/typeast.git?rev=85b28b750233d8d352499c0563b344b46675eb7d#85b28b750233d8d352499c0563b344b46675eb7d" }
+version = "0.2.0a13"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cookiecutter" },
     { name = "lxml" },
@@ -1311,6 +1311,10 @@ dependencies = [
     { name = "resvg-py" },
     { name = "rich" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3c/04/155c1cfde39363f16c9f17f990e73eafeebf13d64eb1253e2b2bdae67eda/typeast-0.2.0a13.tar.gz", hash = "sha256:a7afaaef668c13cd0d35f670aa34e73534cccba3a5aeb1adc5df647f3ed28de9", size = 567768, upload-time = "2027-01-01T12:28:46.348Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d6/28/e28448ba3e6294c809cba3cf1c69c8d3c82f27c93937f73f2b778100e630/typeast-0.2.0a13-py3-none-any.whl", hash = "sha256:be520bf48976d72f2949d87898376eeb88d5905844efdc3a76fb1969b56d22b2", size = 355863, upload-time = "2027-01-01T12:28:44.731Z" },
 ]
 
 [package.optional-dependencies]
@@ -1343,8 +1347,8 @@ requires-dist = [
     { name = "pdfplumber", marker = "extra == 'compare'", specifier = ">=0.11,<0.12" },
     { name = "python-docx", specifier = ">=1.1,<2" },
     { name = "pyyaml", specifier = ">=6,<7" },
-    { name = "typeast", git = "https://github.com/chrisis58/typeast.git?rev=85b28b750233d8d352499c0563b344b46675eb7d" },
-    { name = "typeast", extras = ["word"], marker = "extra == 'word'", git = "https://github.com/chrisis58/typeast.git?rev=85b28b750233d8d352499c0563b344b46675eb7d" },
+    { name = "typeast", specifier = "==0.2.0a13" },
+    { name = "typeast", extras = ["word"], marker = "extra == 'word'", specifier = "==0.2.0a13" },
 ]
 provides-extras = ["word", "compare"]
 

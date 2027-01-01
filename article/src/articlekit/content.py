@@ -6,6 +6,7 @@ import re
 from urllib.parse import unquote, urlsplit
 from urllib.request import url2pathname
 
+from docx.shared import Pt
 from typeast import PostParseContext, PreRenderContext, StyleSet, StyleSpec, TransformContext, hook, renderer
 from typeast.builtins import parse_markdown
 
@@ -79,6 +80,10 @@ def local_images(ctx: PreRenderContext) -> None:
     width = column_width(page)
     if width <= 0:
         raise ValueError("The page margins leave no room for content")
+    # Pandoc sizes images against the reference page before Layout runs.
+    ctx.ast["meta"].setdefault("docx", {})["margin-cm"] = {
+        side: Pt(page.get(side + "-pt", 72)).cm for side in ("top", "bottom", "left", "right")
+    }
     count = scaled = 0
     for node in ctx.select("Image"):
         attr, _, (uri, _) = node["c"]

@@ -138,12 +138,26 @@ class PaperTests(unittest.TestCase):
                 restored = ParsedDocument.from_json(snapshot, config=self.config)
                 self.assertEqual(signature(data), signature(render_bytes(restored)))
 
+    def test_profiles_keep_the_binding_edge_and_footer_geometry(self):
+        for edition, margins, footer in (
+            ("standard", (55.7, 49, 47.2, 28.35), 25),
+            ("large", (27, 27, 56.7, 28.35), 16),
+            ("answers", (38, 40, 43, 43), 25),
+        ):
+            with self.subTest(edition=edition):
+                doc = Document(BytesIO(self.cases[edition][1]))
+                s, = doc.sections
+                self.assertEqual((s.top_margin.pt, s.bottom_margin.pt, s.left_margin.pt, s.right_margin.pt),
+                                 margins)
+                self.assertEqual((s.header_distance.pt, s.footer_distance.pt), (12, footer))
+                mirror = doc.settings.element.xpath("w:mirrorMargins/@w:val")
+                self.assertEqual(mirror, ["0" if edition == "answers" else "1"])
+
     def test_question_frames_and_live_page_fields(self):
         for edition, count in (("standard", 20), ("large", 24)):
             with self.subTest(edition=edition):
                 doc = Document(BytesIO(self.cases[edition][1]))
                 root = doc._element
-                self.assertEqual(doc.settings.element.xpath("w:mirrorMargins/@w:val"), ["1"])
                 self.assertTrue(doc.settings.odd_and_even_pages_header_footer)
                 self.assertEqual(sum(p.paragraph_format.page_break_before is True for p in doc.paragraphs),
                                  count - 1)

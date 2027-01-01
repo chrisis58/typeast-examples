@@ -315,6 +315,25 @@ class OutputTests(WorkspaceTest):
         self.assertEqual(shape._inline.xpath(".//pic:cNvPr/@descr"), ["Diagram description"])
         self.assertAlmostEqual(shape.width.pt, doc.sections[0].page_width.pt - 180, delta=0.1)
 
+    def test_figure_width_uses_final_margins_and_preserves_explicit_sizes(self):
+        copyfile(ROOT / "manuscript/theme/joss.png", self.src / "diagram.png")
+        body = (
+            '![Auto](diagram.png){#fig_auto}\n\n'
+            '![Width](diagram.png){#fig_width width=440.3pt}\n\n'
+            '![Height](diagram.png){#fig_height height=60pt}'
+        )
+        doc = self.draft(self.entry(body))
+        section = doc.sections[0]
+        column = section.page_width.pt - section.left_margin.pt - section.right_margin.pt
+        auto, fixed_width, fixed_height = doc.inline_shapes
+        self.assertAlmostEqual(auto.width.pt, column, delta=0.01)
+        self.assertAlmostEqual(fixed_width.width.pt, 440.3, delta=0.01)
+        self.assertAlmostEqual(fixed_height.height.pt, 60, delta=0.01)
+        for shape in doc.inline_shapes:
+            self.assertAlmostEqual(shape.height / shape.width, fixed_width.height / fixed_width.width, places=5)
+            extent, = shape._inline.xpath(".//pic:spPr/a:xfrm/a:ext")
+            self.assertEqual((int(extent.get("cx")), int(extent.get("cy"))), (shape.width, shape.height))
+
     def test_code_adapts_to_column(self):
         self.assertEqual(code_fit("short", 300), (8, 100))
         self.assertLess(code_fit("x" * 95, 370), code_fit("x" * 95, 500))

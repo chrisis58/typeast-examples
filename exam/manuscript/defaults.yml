@@ -1,18 +1,26 @@
-provide:
-  edition: standard
-# Last question on each pupil page, counted from page 4.
-params:
-  hook:
-    paper:
-      page-ends: [3, 6, 9, 12, 15, 18, 20, 23, 25, 28, 30, 32, 34, 36]
 build:
+  profile: standard
   output-filename: KS2-Arithmetic-2024
   read-only: false
   post-parse: [paper]
+# Keep complete margin sets in each profile. The answer key has fixed sides.
 profiles:
+  standard:
+    provide:
+      edition: standard
+    docx:
+      margin-cm: {top: 1.965, bottom: 1.7286, inside: 1.6651, outside: 1}
+    params:
+      hook:
+        paper:
+          # Last question on each pupil page, counted from page 4.
+          page-ends: [3, 6, 9, 12, 15, 18, 20, 23, 25, 28, 30, 32, 34, 36]
   large:
     provide:
       edition: large
+    docx:
+      margin-cm: {top: 0.9525, bottom: 0.9525, inside: 2, outside: 1}
+      footer-distance-cm: 0.5644
     params:
       hook:
         paper:
@@ -22,6 +30,8 @@ profiles:
   answers:
     provide:
       edition: answers
+    docx:
+      margin-cm: {top: 1.3406, bottom: 1.4111, left: 1.5169, right: 1.5169}
     params:
       hook:
         paper:
@@ -30,6 +40,8 @@ profiles:
       output-filename: KS2-Arithmetic-2024-Key
 docx:
   page-size: A4
+  header-distance-cm: 0.4233
+  footer-distance-cm: 0.8819
   typography:
     compatibility-mode: 15
   defaults:

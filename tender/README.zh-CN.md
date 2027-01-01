@@ -32,7 +32,7 @@
 
 ## 构建三份文件
 
-在 `tender/` 目录使用 Python 3.10 或更高版本和 [uv](https://docs.astral.sh/uv/)。工作区锁定 Typeast `0.2.0a11`，依赖中包含 Pandoc。默认构建将可编辑文档写入 `output/`，无需安装 Word。
+在 `tender/` 目录使用 Python 3.10 或更高版本和 [uv](https://docs.astral.sh/uv/)。工作区锁定 Typeast `0.2.0a13`，依赖中包含 Pandoc。默认构建将可编辑文档写入 `output/`，无需安装 Word。
 
 ```sh
 uv sync --locked

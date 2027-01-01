@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文 · [全部示例](../README.zh-CN.md)
 
-这个独立工作区展示了如何用 [Typeast](https://github.com/chrisis58/typeast) 0.2.0a11 从 Markdown 和 CSV 生成可编辑的 Word 文档。两篇文章共用[同一个插件](src/articlekit/__init__.py)和[同一套构建队列](manuscript/defaults.yml)。
+这个独立工作区展示了如何用 [Typeast](https://github.com/chrisis58/typeast) 0.2.0a13 从 Markdown 和 CSV 生成可编辑的 Word 文档。两篇文章共用[同一个插件](src/articlekit/__init__.py)和[同一套构建队列](manuscript/defaults.yml)。
 
 | 稿件与源码 | 演示内容 | 成品预览 |
 | --- | --- | --- |
@@ -91,6 +91,8 @@ Describe the method here.
 
 普通图片写作 `![Caption](figure.png){#fig_demo width=180pt}`。图、表、公式的锚点分别使用 `fig_`、`tab_`、`eq_` 前缀。`[](#fig_demo)` 自动显示带不间断空格的英文编号。`[the diagram](#fig_demo)` 保留自定义文字。无标识的独立公式保留原样。图表和编号公式放在正文中，允许先引用、后定义。书签 ID 最长 40 个字符，仅使用英文字母、数字和下划线。
 
+省略 `width` 和 `height` 时，正文中的单图按 A4 版心等比缩放。用 `provide.page.left-pt` 和 `right-pt` 调整栏宽。已有宽度或高度的图片沿用作者的设置，仍受可用页面尺寸限制。
+
 [期刊论文入口](manuscript/paper/index.md)通过 `bibliography` 和 `csl` 选择 BibTeX 文献库与样式。参考文献标题后的空围栏 Div `{#refs}` 指定 Pandoc Citeproc 插入文献表的位置，使标题书签覆盖整个文献表。
 
 ### 从 CSV 生成表格
@@ -114,7 +116,7 @@ Performance by model.
 
 ### 检查解析快照
 
-Typeast 0.2.0a11 使用版本 5 的完整快照。恢复 0.2.0a9 的快照时若遇到 `invalid_parsed_document`，请用相同版本的源稿和原构建参数重新解析。`typeast parse -o` 仍导出标准 Pandoc JSON。
+Typeast 0.2.0a13 使用版本 5 的完整快照。恢复 0.2.0a9 的快照时若遇到 `invalid_parsed_document`，请用相同版本的源稿和原构建参数重新解析。`typeast parse -o` 仍导出标准 Pandoc JSON。
 
 CSV Parser 用 `ctx.resources.add(source, field="source")` 登记相对表格模板的路径。完整快照保存已解析的表格和 CSV 的 SHA-256。修改 CSV 后，恢复快照再渲染会收到警告，表格仍保留原有行。需要新数据时，重新解析源文件即可。
 
@@ -140,10 +142,10 @@ docx = render_bytes(restored)
 | [parser](src/articlekit/inputs.py) | `composable-markdown` 组合正文，`csv-table` 将 CSV 和 Markdown 表题转成 Pandoc Table。 |
 | [post-parse](src/articlekit/content.py) | `cross-references` 登记图、表和公式，再解析前向引用。 |
 | [post-parse](src/articlekit/__init__.py) | `article-resources` 通过 `ctx.view` 查询文章作用域，登记本次构建所需的主题图片与嵌入字体。 |
-| [pre-render](src/articlekit/content.py) | `local-images` 检查本地图片，按 A4 可用栏宽为未指定宽高的图片设置宽度。 |
+| [pre-render](src/articlekit/content.py) | `local-images` 检查本地图片，在 Pandoc 转换前应用页边距，给未指定宽高的图片设置栏宽。 |
 | [Transform](src/articlekit/content.py) | `Div.article` 通过 `ctx.section.export()` 导出题录，`Div.article-heading` 插入标题，`Div.data-table` 分配列宽。规则通过 `ctx.meta.param()` 读取局部参数。 |
-| [Write](src/articlekit/body.py) | `Div.article Table, Div.data-table Table` 通过 `ctx.native` 设置三线表，同时命中两个选择器也只执行一次。`Div.article Figure` 通过 `ctx.elements` 将绘图的替代文字同步到图片对象。 |
-| [Layout](src/articlekit/layout.py) | `layout::article-page` 在 `:root` 读取 `ctx.exports` 和 `ctx.meta.inject()`，设置页边距、署名、页眉页脚及可选的期刊侧栏。 |
+| [Write](src/articlekit/body.py) | `Div.article Table, Div.data-table Table` 通过 `ctx.native` 设置三线表，同时命中两个选择器也只执行一次。`Div.article Figure` 保留图片替代文字，按比例补回 Pandoc 截去的不足一磅的栏宽。 |
+| [Layout](src/articlekit/layout.py) | `layout::article-page` 在 `:root` 读取 `ctx.exports` 和 `ctx.meta.inject()`，设置署名、页眉页脚及可选的期刊侧栏。 |
 | [post-render](src/articlekit/body.py) | `print-styles` 处理段落、代码和公式，[`embed-fonts`](src/articlekit/embed.py) 嵌入字体。 |
 | [pre-publish](src/articlekit/release.py) | `check-links` 检查书签、外部链接及本机路径。 |
 | [post-publish](src/articlekit/release.py) | `build-notes` 核对 DOCX 摘要并生成可分享的管线清单。PDF 配置还会运行 `export-pdf`。 |

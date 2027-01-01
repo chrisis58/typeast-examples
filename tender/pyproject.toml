@@ -12,12 +12,12 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
-  "typeast==0.2.0a11",
+  "typeast==0.2.0a13",
   "python-docx>=1.1,<2",
 ]
 
 [project.optional-dependencies]
-word = ["typeast[word]==0.2.0a11"]
+word = ["typeast[word]==0.2.0a13"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

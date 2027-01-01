@@ -17,9 +17,11 @@
 
 在 6 月数据的**副本**中修改 `all.monthly.real_hourly` 的末项后重新构建。对照导语、图 1 最后一根柱和表 A-1 月度变化部分的末列，三处都读取这一个值。其他独立发布的指标保持原值。Word 的“编辑数据”可以打开图表内嵌的 Excel 工作表。需要更新整份月报时，修改 YAML 后重新构建。
 
+[报头与标题样式](manuscript/defaults.yml)控制字距和小型大写字母。[表格规则](src/reportkit/native.py)将行名和数值分别映射到 `Statistical Label` 和 `Statistical Value`。在 Word 中修改这两个样式，即可统一调整两张表的点引导符和小数点对齐位置。
+
 ## 构建
 
-在本目录使用 Python 3.10 及以上版本和 [uv](https://docs.astral.sh/uv/)。锁文件指定 [Typeast 开发提交 85b28b7](https://github.com/chrisis58/typeast/commit/85b28b750233d8d352499c0563b344b46675eb7d)，无需相邻仓库。
+在本目录使用 Python 3.10 及以上版本和 [uv](https://docs.astral.sh/uv/)。锁文件指定 PyPI 上的 [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/)，无需相邻仓库。
 
 ```sh
 uv sync --locked

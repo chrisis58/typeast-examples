@@ -2,11 +2,11 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Each example is a self-contained [Typeast](https://github.com/chrisis58/typeast) workspace. Pick a folder, read its guide and run the commands there. Each workspace has its own `pyproject.toml`, `uv.lock`, source files and tests.
+All five workspaces pin [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/) from PyPI. Pick a folder, read its guide and run the commands there. Each workspace has its own `pyproject.toml`, `uv.lock`, source files and tests.
 
 ## [Article](article/README.md)
 
-The workspace pins Typeast `0.2.0a11`. Build a six-page journal article and a one-page mathematics note with one Python plugin. Markdown sections, equations, figures, citations and CSV data become an editable Word document.
+Build a six-page journal article and a one-page mathematics note with one Python plugin. Markdown sections, equations, figures, citations and CSV data become an editable Word document.
 
 <a href="article/preview/MocoExtendProblem.pdf"><img width="31%" src="article/preview/pages/paper-1.png" alt="Journal article with publication sidebar"></a>
 <a href="article/manuscript/paper/sections/showcases.md"><img width="31%" src="article/preview/pages/paper-4.png" alt="Three numbered equations"></a>
@@ -27,7 +27,7 @@ Open `output/brief/GridPaths.docx`. The [pipeline notes](article/preview/GridPat
 
 ## [Community library bid](tender/README.md)
 
-Build a 26-page Chinese proposal, a commercial offer and a separate technical response with Typeast `0.2.0a11`. One CSV drives the prices in all three commercial forms. The [response matrix](tender/preview/pages/matrix.png) links 20 requirements to individual clauses. The combined bid uses [25 named Word styles](tender/README.md#find-the-styles-in-the-documents), including a two-level contents page, three heading levels, grouped column headings, signature blocks and [numbered diagrams](tender/preview/pages/transfer.png).
+Build a 26-page Chinese proposal, a commercial offer and a separate technical response. One CSV drives the prices in all three commercial forms. The [response matrix](tender/preview/pages/matrix.png) links 20 requirements to individual clauses. The combined bid uses [25 named Word styles](tender/README.md#find-the-styles-in-the-documents), including a two-level contents page, three heading levels, grouped column headings, signature blocks and [numbered diagrams](tender/preview/pages/transfer.png).
 
 <a href="tender/preview/Library-Bid.pdf"><img width="31%" src="tender/preview/pages/cover.png" alt="Fictional library bid cover"></a>
 <a href="tender/manuscript/commercial/items.csv"><img width="31%" src="tender/preview/pages/prices.png" alt="Itemized CNY quotation"></a>
@@ -47,7 +47,7 @@ The [buyer’s brief](tender/BRIEF.md), proposal and data are original, fictiona
 
 ## [PackBox Studio user manual](manual/README.md)
 
-Rebuild a real software handbook from [its Markdown](manual/manuscript/main.md) and nine original illustrations. The 30-page Word edition and 31-page print edition include 16 editable tables, numbered procedures and a keyboard reference. The workspace pins [Typeast 0.2.0a12](https://pypi.org/project/typeast/0.2.0a12/) from PyPI.
+Rebuild a real software handbook from [its Markdown](manual/manuscript/main.md) and nine original illustrations. The 30-page Word edition and 31-page print edition include 16 editable tables, numbered procedures and a keyboard reference.
 
 <a href="manual/preview/PackBox-Studio-User-Manual.pdf"><img width="31%" src="manual/preview/pages/dieline.png" alt="Dieline and labels"></a>
 <a href="manual/manuscript/main.md"><img width="31%" src="manual/preview/pages/screen.png" alt="PackBox Studio window"></a>

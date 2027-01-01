@@ -1,11 +1,11 @@
 """The release's typography. No dates, data files or values are read in RENDER."""
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH as Align, WD_BREAK, WD_TAB_ALIGNMENT, WD_TAB_LEADER
+from docx.enum.text import WD_ALIGN_PARAGRAPH as Align, WD_BREAK, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Pt, RGBColor
+from docx.shared import Pt
 
-from typeast import LayoutContext, LayoutTarget, WriteContext, renderer
+from typeast import LayoutContext, LayoutTarget, StyleSet, StyleSpec, WriteContext, renderer
 
 
 def tag(name, **attrs):
@@ -24,28 +24,22 @@ def line(p, height=13.8, before=0, after=0):
     return fmt
 
 
-def label(run, size, color, spacing, bold=False):
-    run.font.name = "Arial"
-    run.font.size = Pt(size)
-    run.font.color.rgb = RGBColor.from_string(color)
-    run.bold = bold
-    run._r.get_or_add_rPr().append(tag("spacing", val=round(20 * spacing)))
-
-
 @renderer.write("Div.masthead", name="nameplate", summary="Set a typographic nameplate and identify the reprint.")
 def masthead(ctx: WriteContext) -> None:
     # The BLS emblem and Department seal are deliberately not reproduced.
-    for p, size, leading, ink, tracking, suffix in zip(
-        ctx.elements, (26, 12, 8), (43, 15, 11.5), ("231F20", "173990", "231F20"),
-        (10.6, 4.1, 7.65), ("TYPEAST", "INDEPENDENT REPRINT", ""), strict=True,
-    ):
+    rows = (
+        ("Nameplate Title", 43, "TYPEAST", "Reprint Mark"),
+        ("Nameplate Agency", 15, "INDEPENDENT REPRINT", "Reprint Label"),
+        ("Nameplate Department", 11.5, "", None),
+    )
+    for p, (style, leading, suffix, mark) in zip(ctx.elements, rows, strict=True):
         fmt = line(p, leading, after=33.45 if not suffix else 0)
         fmt.left_indent = Pt(4)
         for run in p.runs:
-            label(run, size, ink, tracking, size == 26)
+            run.style = style
         if suffix:
             fmt.tab_stops.add_tab_stop(Pt(503), WD_TAB_ALIGNMENT.RIGHT)
-            label(p.add_run("\t" + suffix), 12 if size == 26 else 8, "335379", 1.2, size == 26)
+            p.add_run("\t" + suffix, style=mark)
         else:
             border = tag("pBdr")
             border.append(tag("bottom", val="single", sz=15, space=9, color="96BCE4"))
@@ -71,15 +65,10 @@ def details(ctx: WriteContext) -> None:
                     run.text = run.text.replace("•", "\u00a0•\u00a0")
 
 
-@renderer.write("Div.brief Header, Div.legend, Div.schedule", name="headings",
-                summary="Use small caps for the issue title and keep legends with their charts.")
+@renderer.write("Div.legend, Div.schedule", name="headings",
+                summary="Keep legends with their charts and format the release schedule.")
 def headings(ctx: WriteContext) -> None:
     p = ctx.native
-    if ctx.node["t"] == "Header":
-        if ctx.node["c"][0] == 1:
-            for run in p.runs:
-                run.font.small_caps = True
-        return
     if "legend" in ctx.node["c"][0][1]:
         p.style = "Chart Caption"
         if ctx.closest("Div.continuation"):
@@ -108,11 +97,25 @@ def notes(ctx: WriteContext) -> None:
         fmt.left_indent, fmt.first_line_indent = Pt(5.5), Pt(-5.5)
 
 
-@renderer.write("Table.release", name="statistical-table",
+COLUMN_WIDTHS = (288, 63, 63, 63, 63)
+CELL_TEXT = {"font": "Arial", "size-pt": 8, "line-spacing-pt": 10.8}
+TABLE_STYLES = StyleSet("report.table", (
+    StyleSpec("Statistical Cell", kind="paragraph", options=CELL_TEXT),
+    StyleSpec("Statistical Label", kind="paragraph", options={
+        **CELL_TEXT, "alignment": "left",
+        "tab-stops": [{"position-pt": COLUMN_WIDTHS[0] - 5, "alignment": "right", "leader": "dots"}],
+    }),
+    StyleSpec("Statistical Value", kind="paragraph", options={
+        **CELL_TEXT, "alignment": "left", "tab-stops": [{"position-pt": 34, "alignment": "decimal"}],
+    }),
+))
+
+
+@renderer.write("Table.release", name="statistical-table", styles=(TABLE_STYLES,),
                 summary="Align decimals and leaders in a five-column statistical table.")
 def grid(ctx: WriteContext) -> None:
     table = ctx.native
-    widths = (288, 63, 63, 63, 63)
+    widths = COLUMN_WIDTHS
     props = table._tbl.tblPr
     props.clear()
     props.append(tag("tblW", type="dxa", w=sum(widths)*20))
@@ -141,11 +144,14 @@ def grid(ctx: WriteContext) -> None:
             cell.width = Pt(width)
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
             p = cell.paragraphs[0]
-            p.style = "Statistical Cell"
+            if not i or group:
+                p.style = "Statistical Cell"
+            else:
+                p.style = "Statistical Label" if not j else "Statistical Value"
             fmt = p.paragraph_format
             fmt.space_before = Pt(5 if group or i == 1 else 0)
             fmt.space_after = Pt(7 if i == len(rows)-1 else 0)
-            fmt.alignment = Align.CENTER
+            fmt.alignment = Align.CENTER if not i or group else None
             if not i:
                 edge = tag("tcBorders")
                 edge.append(tag("bottom", val="single", sz=4, color="231F20"))
@@ -156,12 +162,7 @@ def grid(ctx: WriteContext) -> None:
                 for run in p.runs:
                     run.bold = True
             elif not j:
-                fmt.alignment = Align.LEFT
-                fmt.tab_stops.add_tab_stop(Pt(width - 5), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
                 p.add_run("\t")
-            else:
-                fmt.alignment = Align.LEFT
-                fmt.tab_stops.add_tab_stop(Pt(34), WD_TAB_ALIGNMENT.DECIMAL)
 
 
 @renderer.write("Div.methods Header, Div.columns Para", name="method-text",

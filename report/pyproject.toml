@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 license = "MIT"
 authors = [{name = "Typeast Contributors"}]
 dependencies = [
-    "typeast>=0.2.0a13.dev0",
+    "typeast==0.2.0a13",
     "python-docx>=1.1,<2",
     "openpyxl>=3.1,<4",
     "PyYAML>=6,<7",
@@ -18,11 +18,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-word = ["typeast[word]"]
+word = ["typeast[word]==0.2.0a13"]
 compare = ["pdfplumber>=0.11,<0.12"]
-
-[tool.uv.sources]
-typeast = { git = "https://github.com/chrisis58/typeast.git", rev = "85b28b750233d8d352499c0563b344b46675eb7d" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

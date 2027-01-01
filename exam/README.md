@@ -22,14 +22,14 @@ Open **question 20** in both booklets. The standard paper sets up long multiplic
 ```
 
 - **Question content.** The [entry](manuscript/main.md) includes the 36 items once. A [post-parse hook](src/examkit/plan.py) checks IDs, answer spaces and the 40-mark total. The [profile](manuscript/defaults.yml) lists the last question on each page. The four `.method` questions each receive a full page in large print.
-- **Editable Word objects.** [Transform and Write](src/examkit/questions.py) keep the item's state in `ctx.local`. Word tables form the grids, working areas and scoring strips. The fractions are native equations. [Layout](src/examkit/booklet.py) mirrors the binding edge and adds live page fields for duplex printing.
+- **Editable Word objects.** [Transform and Write](src/examkit/questions.py) keep the item's state in `ctx.local`. Word tables form the grids, working areas and scoring strips. The fractions are native equations. [Profiles](manuscript/defaults.yml) mirror the binding edge for both pupil booklets and keep fixed left and right margins for the key. [Layout](src/examkit/booklet.py) places live page fields on the outer edge of the booklets.
 - **Teacher copy.** Only `answers` reads [the key](manuscript/answers.yml) and records it as a snapshot dependency. Both pupil editions build without that file. Give pupils only their booklet. The public repository also contains solutions.
 
 In a copy, change `689 + 38` to `588 + 38` in question 1 and update `q1` to `'626'` in the key. Rebuild all editions. [The tests](tests/test_exam.py) read the expressions and answers back from the Word tables and check each equality with exact arithmetic.
 
 ## Build
 
-Run in this directory with [uv](https://docs.astral.sh/uv/) and Python 3.10 or later. The lock pins [Typeast development commit 85b28b7](https://github.com/chrisis58/typeast/commit/85b28b750233d8d352499c0563b344b46675eb7d). You can build the DOCX files without installing Word or cloning the engine. Outputs and build reports go to `output/`.
+Run in this directory with [uv](https://docs.astral.sh/uv/) and Python 3.10 or later. The lock pins [Typeast 0.2.0a13](https://pypi.org/project/typeast/0.2.0a13/) from PyPI. You can build the DOCX files without installing Word or cloning the engine. Outputs and build reports go to `output/`.
 
 ```sh
 uv sync --locked
